@@ -17,6 +17,9 @@ using ImageEffects.Core;
 using ImageEffects.Core.Effects;
 using ImageEffects.Core.Pipeline;
 using ImageEffects.Core.Serialization;
+using Sdcb.SimdCodecs;
+using Sdcb.SimdCodecs.Abstractions;
+using Sdcb.SimdCodecs.Heif;
 using IEffect = ImageEffects.Core.Effects.IEffect;
 
 namespace ImageEffects.Desktop.ViewModels;
@@ -74,6 +77,12 @@ public partial class EffectParameterViewModel : ObservableObject
 
 public partial class MainViewModel : ViewModelBase
 {
+    static MainViewModel()
+    {
+        // HEIF/HEIC is an optional codec and must be registered before the first decode.
+        ImageCodecs.Register(HeifImageDecoder.Registration);
+    }
+
     private readonly EffectPipeline _pipeline = new();
     private readonly EffectPresetService _presetService = new();
     private RasterImage? _sourceImage;
@@ -397,20 +406,55 @@ public partial class MainViewModel : ViewModelBase
         }
         catch
         {
-            StatusMessage = "Не удалось загрузить изображение.";
+            StatusMessage = $"Не удалось загрузить изображение: {ex.Message}";
             throw;
         }
     }
 
     private const int MaxWorkingImageSide = 2560;
 
+    private static bool IsExtendedImageFormat(string path)
+    {
+        var extension = Path.GetExtension(path);
+        return extension.Equals(".tif", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".tiff", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".heif", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".heic", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static Bitmap DecodeWithAvalonia(string path, bool downscale)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return downscale
+            ? Bitmap.DecodeToWidth(stream, MaxWorkingImageSide, BitmapInterpolationMode.HighQuality)
+            : new Bitmap(stream);
+    }
+
+    private static Bitmap DecodeExtendedImage(string path, bool downscale)
+    {
+        var encodedImage = File.ReadAllBytes(path);
+        using var decodedImage = ImageCodecs.Decode(
+            encodedImage,
+            PixelFormat.Bgra32,
+            new DecodeOptions { ApplyOrientation = true });
+
+        // Convert the decoded pixels to PNG so the existing Avalonia preview and raster pipeline
+        // remain unchanged for every supported input format.
+        using var pngStream = new MemoryStream();
+        ImageCodecs.Encode(decodedImage, ImageFormat.Png, pngStream);
+        pngStream.Position = 0;
+
+        return downscale
+            ? Bitmap.DecodeToWidth(pngStream, MaxWorkingImageSide, BitmapInterpolationMode.HighQuality)
+            : new Bitmap(pngStream);
+    }
+
     private static RasterImage LoadRasterImage(string path, bool downscale)
     {
         // Keep a full-resolution raster for export, and decode a separate bounded raster for preview.
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var decoded = downscale
-            ? Bitmap.DecodeToWidth(stream, MaxWorkingImageSide, BitmapInterpolationMode.HighQuality)
-            : new Bitmap(stream);
+        using var decoded = IsExtendedImageFormat(path)
+            ? DecodeExtendedImage(path, downscale)
+            : DecodeWithAvalonia(path, downscale);
 
         Bitmap workingBitmap = decoded;
         Bitmap? resizedBitmap = null;
