@@ -50,10 +50,10 @@
                 <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="Увеличить"/>
                 <Button Content="Сбросить масштаб" Command="{Binding ResetZoomCommand}"/>
             </StackPanel>
-            <Border Grid.Row="2" Padding="8" CornerRadius="8" BorderThickness="1" BorderBrush="#777777" ClipToBounds="True">
+            <Border x:Name="PreviewViewport" Grid.Row="2" Padding="8" CornerRadius="8" BorderThickness="1" BorderBrush="#777777" ClipToBounds="True" PointerPressed="PreviewViewport_PointerPressed" PointerMoved="PreviewViewport_PointerMoved" PointerReleased="PreviewViewport_PointerReleased">
                 <Image Source="{Binding PreviewImage}" Stretch="Uniform">
                     <Image.RenderTransform>
-                        <ScaleTransform ScaleX="{Binding ZoomScale}" ScaleY="{Binding ZoomScale}"/>
+                        <TransformGroup><ScaleTransform ScaleX="{Binding ZoomScale}" ScaleY="{Binding ZoomScale}"/><TranslateTransform X="{Binding PanOffsetX}" Y="{Binding PanOffsetY}"/></TransformGroup>
                     </Image.RenderTransform>
                 </Image>
             </Border>
