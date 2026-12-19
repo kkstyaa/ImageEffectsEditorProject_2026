@@ -59,6 +59,16 @@ public partial class MainWindow : Window
         };
     }
 
+    private void ParameterSlider_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        ViewModel.BeginParameterEdit();
+    }
+
+    private void ParameterSlider_PointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        ViewModel.EndParameterEdit();
+    }
+
     private void PreviewViewport_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (ViewModel.ZoomScale <= 1.0 || !e.GetCurrentPoint(PreviewViewport).Properties.IsLeftButtonPressed) return;
