@@ -404,7 +404,7 @@ public partial class MainViewModel : ViewModelBase
                 StatusMessage = $"Открыто изображение: {Path.GetFileName(path)}";
             }
         }
-        catch
+        catch (Exception ex)
         {
             StatusMessage = $"Не удалось загрузить изображение: {ex.Message}";
             throw;
