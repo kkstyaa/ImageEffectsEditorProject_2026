@@ -92,7 +92,7 @@ public partial class MainWindow : Window
             }
         });
         if (files.Count == 0) return;
-        try { ViewModel.OpenImage(files[0].TryGetLocalPath() ?? files[0].Path.LocalPath); }
+        try { await ViewModel.OpenImageAsync(files[0].TryGetLocalPath() ?? files[0].Path.LocalPath); }
         catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось открыть изображение: {ex.Message}"; }
     }
 
