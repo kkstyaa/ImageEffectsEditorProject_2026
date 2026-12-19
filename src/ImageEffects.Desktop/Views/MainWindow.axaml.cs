@@ -28,6 +28,7 @@ public partial class MainWindow : Window
     {
         _startupImagePath = startupImagePath;
         InitializeComponent();
+        DataContext = new MainViewModel();
         Opened += async (_, _) =>
         {
             if (!string.IsNullOrWhiteSpace(_startupImagePath))
