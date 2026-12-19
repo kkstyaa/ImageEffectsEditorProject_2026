@@ -16,6 +16,7 @@
             <TextBlock Text="Редактор эффектов" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
             <Button Content="Открыть изображение" Click="OpenImage_Click" Margin="16,0,0,0"/>
             <Button Content="Экспорт PNG" Click="SaveImage_Click"/>
+            <Button Content="Копировать изображение" Click="CopyImage_Click" ToolTip.Tip="Ctrl+Shift+C"/>
             <Button Content="Сохранить параметры рядом" Click="SaveSidecar_Click"/>
             <Button Content="Сохранить пресет" Command="{Binding SavePresetCommand}"/>
             <Button Content="Загрузить пресет" Command="{Binding LoadPresetCommand}"/>
