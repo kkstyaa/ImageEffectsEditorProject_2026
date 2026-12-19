@@ -25,7 +25,7 @@
             <Grid RowDefinitions="Auto,Auto,*,Auto">
                 <TextBlock Text="Цепочка эффектов" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10"/>
                 <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,0,0,10">
-                    <ComboBox ItemsSource="{Binding AvailableEffects}" SelectedValue="{Binding SelectedEffectId}" SelectedValuePath="Id">
+                    <ComboBox ItemsSource="{Binding AvailableEffects}" SelectedIndex="{Binding SelectedEffectIndex}">
                         <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate>
                     </ComboBox>
                     <Button Grid.Column="1" Content="Добавить" Command="{Binding AddEffectCommand}"/>
