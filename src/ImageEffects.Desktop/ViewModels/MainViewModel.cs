@@ -443,7 +443,14 @@ public partial class MainViewModel : ViewModelBase
         // Convert the decoded pixels to PNG so the existing Avalonia preview and raster pipeline
         // remain unchanged for every supported input format.
         using var pngStream = new MemoryStream();
-        ImageCodecs.Encode(decodedImage, ImageFormat.Png, pngStream);
+        ImageCodecs.Encode(
+            decodedImage.Pixels,
+            decodedImage.Width,
+            decodedImage.Height,
+            decodedImage.Format,
+            ImageFormat.Png,
+            pngStream,
+            stride: decodedImage.Stride);
         pngStream.Position = 0;
 
         return downscale
