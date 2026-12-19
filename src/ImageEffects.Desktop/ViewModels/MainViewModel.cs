@@ -171,6 +171,12 @@ public partial class MainViewModel : ViewModelBase
         else StatusMessage = $"Открыто изображение: {Path.GetFileName(path)}";
     }
 
+    public Bitmap CreateRenderedBitmap()
+    {
+        if (_sourceImage is null) throw new InvalidOperationException("Сначала откройте изображение.");
+        return CreateBitmap(_pipeline.Render(_sourceImage));
+    }
+
     public void SaveImage(string path)
     {
         if (_sourceImage is null) throw new InvalidOperationException("Сначала откройте изображение.");
