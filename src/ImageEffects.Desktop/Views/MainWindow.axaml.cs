@@ -114,6 +114,12 @@ public partial class MainWindow : Window
         };
     }
 
+    private void EffectItem_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is Control control && control.DataContext is EffectEntryViewModel effect)
+            ViewModel.SelectedEffect = effect;
+    }
+
     private void ParameterSlider_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         ViewModel.BeginParameterEdit();
