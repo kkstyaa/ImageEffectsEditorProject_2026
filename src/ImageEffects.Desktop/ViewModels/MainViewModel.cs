@@ -465,7 +465,7 @@ public partial class MainViewModel : ViewModelBase
         if (_sourceImage is null) throw new InvalidOperationException("Сначала откройте изображение.");
         using var bitmap = CreateBitmap(_pipeline.Render(_sourceImage));
         using var stream = File.Create(path);
-        bitmap.Save(stream);
+        bitmap.Save(stream, new PngBitmapEncoderOptions());
         StatusMessage = $"Результат сохранён: {path}";
     }
 
