@@ -295,7 +295,7 @@ public partial class MainViewModel : ViewModelBase
 
             await OpenImageAsync(state.LastImagePath);
             if (!string.IsNullOrWhiteSpace(state.PresetPath) && File.Exists(state.PresetPath))
-                LoadPresetFrom(state.PresetPath);
+                await LoadPresetFromAsync(state.PresetPath);
             ZoomScale = Math.Clamp(state.ZoomScale, 0.25, 4.0);
             StatusMessage = "Предыдущая работа восстановлена.";
         }
@@ -359,7 +359,7 @@ public partial class MainViewModel : ViewModelBase
             {
                 try
                 {
-                    LoadPresetFrom(sidecar);
+                    await LoadPresetFromAsync(sidecar);
                     StatusMessage = $"Изображение открыто. Загружен пресет {Path.GetFileName(sidecar)}.";
                 }
                 catch (Exception ex)
@@ -455,17 +455,17 @@ public partial class MainViewModel : ViewModelBase
         StatusMessage = $"Результат сохранён: {path}";
     }
 
-    public void SaveSidecar()
+    public async Task SaveSidecarAsync()
     {
         if (_sourcePath is null) throw new InvalidOperationException("Сначала откройте изображение.");
         var sidecar = Path.Combine(Path.GetDirectoryName(_sourcePath)!, Path.GetFileNameWithoutExtension(_sourcePath) + ".json");
-        _presetService.SaveAsync(sidecar, _pipeline.Effects).GetAwaiter().GetResult();
+        await _presetService.SaveAsync(sidecar, _pipeline.Effects);
         StatusMessage = $"Параметры сохранены: {sidecar}";
     }
 
-    private void LoadPresetFrom(string path)
+    private async Task LoadPresetFromAsync(string path)
     {
-        var loaded = _presetService.LoadAsync(path).GetAwaiter().GetResult();
+        var loaded = await _presetService.LoadAsync(path);
         _pipeline.Clear();
         Effects.Clear();
         foreach (var effect in loaded) { _pipeline.Add(effect); var entry = new EffectEntryViewModel(effect); entry.Changed += (_, _) => OnEffectChanged(); Effects.Add(entry); }
@@ -582,7 +582,7 @@ public partial class MainViewModel : ViewModelBase
 
     [RelayCommand] private async Task LoadPresetAsync()
     {
-        try { LoadPresetFrom(PresetPath); StatusMessage = $"Загружено эффектов: {Effects.Count}."; }
+        try { await LoadPresetFromAsync(PresetPath); StatusMessage = $"Загружено эффектов: {Effects.Count}."; }
         catch (FileNotFoundException) { StatusMessage = "Файл пресета ещё не создан. Сначала сохраните пресет."; }
         catch (Exception ex) { StatusMessage = $"Ошибка загрузки: {ex.Message}"; }
     }
