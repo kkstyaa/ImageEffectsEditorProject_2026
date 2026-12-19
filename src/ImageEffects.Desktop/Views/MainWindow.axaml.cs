@@ -22,7 +22,6 @@ public partial class MainWindow : Window
         Opened += async (_, _) =>
         {
             await ViewModel.RestoreApplicationStateAsync();
-            FitImageToViewport();
         };
         PreviewViewport.SizeChanged += (_, _) =>
         {
@@ -49,7 +48,7 @@ public partial class MainWindow : Window
                     Height = 260,
                     Content = new TextBlock
                     {
-                        Text = "Image Effects Editor\n\nОткройте изображение, добавьте эффекты и настройте их параметры.\nСохраните результат или параметры рядом с исходным изображением.\n\nГорячие клавиши: Ctrl+O — открыть, Ctrl+S — экспорт, F1 — справка.",
+                        Text = "Image Effects Editor\n\nОткройте изображение, добавьте эффекты и настройте их параметры.\nСохраните результат или параметры рядом с исходным изображением.\n\nГорячие клавиши: Ctrl+O — открыть, Ctrl+S — экспорт, +/− — масштаб, 0 — вписать, F1 — справка.",
                         Margin = new Avalonia.Thickness(20),
                         TextWrapping = Avalonia.Media.TextWrapping.Wrap
                     }
