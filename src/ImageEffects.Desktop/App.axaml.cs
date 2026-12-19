@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using System.IO;
+using System.Linq;
 using ImageEffects.Desktop.ViewModels;
 using ImageEffects.Desktop.Views;
 
@@ -17,7 +19,8 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
+            var startupImagePath = desktop.Args.FirstOrDefault(arg => !string.IsNullOrWhiteSpace(arg) && !arg.StartsWith("--", StringComparison.Ordinal));
+            desktop.MainWindow = new MainWindow(startupImagePath)
             {
                 DataContext = new MainViewModel(),
             };
