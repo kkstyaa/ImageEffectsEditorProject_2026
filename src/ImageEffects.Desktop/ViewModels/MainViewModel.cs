@@ -104,6 +104,8 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] private Bitmap? previewImage;
     [ObservableProperty] private string imageInfo = "Изображение не загружено";
     [ObservableProperty] private double zoomScale = 1.0;
+    [ObservableProperty] private double panOffsetX;
+    [ObservableProperty] private double panOffsetY;
 
     public string ZoomLabel => $"{ZoomScale:P0}";
 
@@ -119,7 +121,7 @@ public partial class MainViewModel : ViewModelBase
     private void ZoomOut() => ZoomScale = Math.Max(0.25, Math.Round(ZoomScale - 0.25, 2));
 
     [RelayCommand]
-    private void ResetZoom() => ZoomScale = 1.0;
+    private void ResetZoom() { ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; }
 
     private string PresetPath
     {
@@ -156,6 +158,7 @@ public partial class MainViewModel : ViewModelBase
             pixels[i + 2] = (byte)Math.Min(255, pixels[i + 2] * 255 / alpha);
         }
         _sourceImage = new RasterImage(width, height, pixels);
+        ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0;
         _sourcePath = path;
         ImageInfo = $"{Path.GetFileName(path)} — {width} × {height}";
         RenderPreview();
