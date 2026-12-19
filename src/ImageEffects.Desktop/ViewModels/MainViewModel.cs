@@ -254,7 +254,7 @@ public partial class MainViewModel : ViewModelBase
             PanOffsetY = 0;
             IsOriginalPreview = false;
             _sourcePath = path;
-            ImageInfo = $"{Path.GetFileName(path)} — {loadedImage.Width} × {loadedImage.Height}";
+            ImageInfo = $"{Path.GetFileName(path)} — {loadedImage.Width} × {loadedImage.Height} (рабочая копия, макс. сторона 2560 px)";
 
             var sidecar = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".json");
             if (File.Exists(sidecar))
@@ -283,37 +283,63 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    private const int MaxWorkingImageSide = 2560;
+
     private static RasterImage LoadRasterImage(string path)
     {
-        using var bitmap = new Bitmap(path);
-        var width = bitmap.PixelSize.Width;
-        var height = bitmap.PixelSize.Height;
-        var pixels = new byte[checked(width * height * 4)];
-        var pinnedPixels = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+        // Decode with a bounded working width first. This avoids allocating a full-size
+        // bitmap for very large camera photos before the editor can scale it down.
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        using var decoded = Bitmap.DecodeToWidth(stream, MaxWorkingImageSide, BitmapInterpolationMode.HighQuality);
+
+        Bitmap workingBitmap = decoded;
+        Bitmap? resizedBitmap = null;
         try
         {
-            bitmap.CopyPixels(new PixelRect(0, 0, width, height), pinnedPixels.AddrOfPinnedObject(), pixels.Length, width * 4);
+            var decodedSize = decoded.PixelSize;
+            var scale = Math.Min(1.0, (double)MaxWorkingImageSide / Math.Max(decodedSize.Width, decodedSize.Height));
+            if (scale < 1.0)
+            {
+                var targetSize = new PixelSize(
+                    Math.Max(1, (int)Math.Round(decodedSize.Width * scale)),
+                    Math.Max(1, (int)Math.Round(decodedSize.Height * scale)));
+                resizedBitmap = decoded.CreateScaledBitmap(targetSize, BitmapInterpolationMode.HighQuality);
+                workingBitmap = resizedBitmap;
+            }
+
+            var width = workingBitmap.PixelSize.Width;
+            var height = workingBitmap.PixelSize.Height;
+            var pixels = new byte[checked(width * height * 4)];
+            var pinnedPixels = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+            try
+            {
+                workingBitmap.CopyPixels(new PixelRect(0, 0, width, height), pinnedPixels.AddrOfPinnedObject(), pixels.Length, width * 4);
+            }
+            finally
+            {
+                pinnedPixels.Free();
+            }
+
+            for (var i = 0; i < pixels.Length; i += 4)
+            {
+                var alpha = pixels[i + 3];
+                if (alpha == 0)
+                {
+                    pixels[i] = pixels[i + 1] = pixels[i + 2] = 0;
+                    continue;
+                }
+                if (alpha == 255) continue;
+                pixels[i] = (byte)Math.Min(255, pixels[i] * 255 / alpha);
+                pixels[i + 1] = (byte)Math.Min(255, pixels[i + 1] * 255 / alpha);
+                pixels[i + 2] = (byte)Math.Min(255, pixels[i + 2] * 255 / alpha);
+            }
+
+            return new RasterImage(width, height, pixels);
         }
         finally
         {
-            pinnedPixels.Free();
+            resizedBitmap?.Dispose();
         }
-
-        for (var i = 0; i < pixels.Length; i += 4)
-        {
-            var alpha = pixels[i + 3];
-            if (alpha == 0)
-            {
-                pixels[i] = pixels[i + 1] = pixels[i + 2] = 0;
-                continue;
-            }
-            if (alpha == 255) continue;
-            pixels[i] = (byte)Math.Min(255, pixels[i] * 255 / alpha);
-            pixels[i + 1] = (byte)Math.Min(255, pixels[i + 1] * 255 / alpha);
-            pixels[i + 2] = (byte)Math.Min(255, pixels[i + 2] * 255 / alpha);
-        }
-
-        return new RasterImage(width, height, pixels);
     }
 
     public Bitmap CreateRenderedBitmap()
