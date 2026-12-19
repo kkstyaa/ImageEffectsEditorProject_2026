@@ -46,7 +46,7 @@
 Для запуска графического редактора с конкретным изображением передайте путь после `--`:
 
 ```powershell
-dotnet run --project src/ImageEffects.Desktop -- "C:\\Users\\User\\Desktop\\тесты\\p.png"
+dotnet run --project src/ImageEffects.Desktop -- "C:\Users\User\Desktop\тесты\p.png"
 ```
 
 Переданный путь имеет приоритет над восстановлением предыдущей сессии. Если путь не передан, приложение восстанавливает последнюю работу.
