@@ -14,12 +14,22 @@ public partial class MainWindow : Window
     private MainViewModel ViewModel => (MainViewModel)DataContext!;
     private Avalonia.Point _lastPanPoint;
     private bool _isPanning;
+    private bool _isSavingOnClose;
 
     public MainWindow()
     {
         InitializeComponent();
         Opened += async (_, _) => await ViewModel.RestoreApplicationStateAsync();
-        Closing += (_, _) => ViewModel.SaveApplicationStateAsync().GetAwaiter().GetResult();
+        Closing += async (_, e) =>
+        {
+            if (_isSavingOnClose) return;
+
+            // Do not block the UI thread while the session is being saved.
+            e.Cancel = true;
+            await ViewModel.SaveApplicationStateAsync();
+            _isSavingOnClose = true;
+            Close();
+        };
         KeyDown += async (_, e) =>
         {
             if (e.Key == Avalonia.Input.Key.F1)
