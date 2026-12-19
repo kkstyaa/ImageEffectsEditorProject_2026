@@ -37,6 +37,39 @@ public partial class EffectEntryViewModel : ObservableObject
     }
 }
 
+public partial class EffectParameterViewModel : ObservableObject
+{
+    private readonly EffectParameter _parameter;
+
+    public EffectParameterViewModel(EffectParameter parameter)
+    {
+        _parameter = parameter;
+        _parameter.ValueChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(Value));
+            OnPropertyChanged(nameof(ValueLabel));
+        };
+    }
+
+    public string DisplayName => _parameter.DisplayName;
+    public double Minimum => _parameter.Min;
+    public double Maximum => _parameter.Max;
+
+    public double Value
+    {
+        get => _parameter.Value;
+        set
+        {
+            if (_parameter.Value == value) return;
+            _parameter.Value = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ValueLabel));
+        }
+    }
+
+    public string ValueLabel => Value.ToString("0.##");
+}
+
 public partial class MainViewModel : ViewModelBase
 {
     private readonly EffectPipeline _pipeline = new();
@@ -45,6 +78,7 @@ public partial class MainViewModel : ViewModelBase
     private string? _sourcePath;
 
     public ObservableCollection<EffectEntryViewModel> Effects { get; } = new();
+    public ObservableCollection<EffectParameterViewModel> SelectedEffectParameters { get; } = new();
     public IReadOnlyCollection<EffectInfo> AvailableEffects => EffectFactory.Available;
     public int SelectedEffectIndex
     {
@@ -58,6 +92,14 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty] private string? selectedEffectId = "brightness";
     [ObservableProperty] private EffectEntryViewModel? selectedEffect;
+
+    partial void OnSelectedEffectChanged(EffectEntryViewModel? value)
+    {
+        SelectedEffectParameters.Clear();
+        if (value is null) return;
+        foreach (var parameter in value.Parameters)
+            SelectedEffectParameters.Add(new EffectParameterViewModel(parameter));
+    }
     [ObservableProperty] private string statusMessage = "Откройте изображение, чтобы начать работу.";
     [ObservableProperty] private Bitmap? previewImage;
     [ObservableProperty] private string imageInfo = "Изображение не загружено";
