@@ -263,6 +263,71 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ResetZoom() { ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; }
 
+    private string ApplicationStatePath
+    {
+        get
+        {
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ImageEffectsEditor");
+            Directory.CreateDirectory(folder);
+            return Path.Combine(folder, "application-state.json");
+        }
+    }
+
+    private sealed class ApplicationState
+    {
+        public string? LastImagePath { get; set; }
+        public double ZoomScale { get; set; } = 1.0;
+        public string? PresetPath { get; set; }
+    }
+
+    public async Task RestoreApplicationStateAsync()
+    {
+        try
+        {
+            if (!File.Exists(ApplicationStatePath)) return;
+            var json = await File.ReadAllTextAsync(ApplicationStatePath);
+            var state = JsonSerializer.Deserialize<ApplicationState>(json);
+            if (state is null || string.IsNullOrWhiteSpace(state.LastImagePath) || !File.Exists(state.LastImagePath))
+            {
+                StatusMessage = "Предыдущая сессия не найдена. Откройте изображение.";
+                return;
+            }
+
+            await OpenImageAsync(state.LastImagePath);
+            if (!string.IsNullOrWhiteSpace(state.PresetPath) && File.Exists(state.PresetPath))
+                LoadPresetFrom(state.PresetPath);
+            ZoomScale = Math.Clamp(state.ZoomScale, 0.25, 4.0);
+            StatusMessage = "Предыдущая работа восстановлена.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Не удалось восстановить предыдущую работу: {ex.Message}";
+        }
+    }
+
+    public async Task SaveApplicationStateAsync()
+    {
+        try
+        {
+            var state = new ApplicationState
+            {
+                LastImagePath = _sourcePath,
+                ZoomScale = ZoomScale,
+                PresetPath = Path.Combine(Path.GetDirectoryName(ApplicationStatePath)!, "session-preset.json")
+            };
+
+            if (_sourceImage is not null)
+                await _presetService.SaveAsync(state.PresetPath, _pipeline.Effects);
+
+            var json = JsonSerializer.Serialize(state, new JsonSerializerOptions { WriteIndented = true });
+            await File.WriteAllTextAsync(ApplicationStatePath, json);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Не удалось сохранить состояние приложения: {ex.Message}";
+        }
+    }
+
     private string PresetPath
     {
         get
