@@ -133,9 +133,13 @@ public partial class MainWindow : Window
     private void FitImageToViewport()
     {
         if (PreviewViewport.Bounds.Width <= 0 || PreviewViewport.Bounds.Height <= 0) return;
-        ViewModel.FitToViewport(
-            Math.Max(1, PreviewViewport.Bounds.Width - 16),
-            Math.Max(1, PreviewViewport.Bounds.Height - 16));
+        // Bounds includes the border and padding. Subtract both so the image
+        // is fitted to the actual drawable area rather than the outer Border size.
+        var padding = PreviewViewport.Padding;
+        var border = PreviewViewport.BorderThickness;
+        var availableWidth = PreviewViewport.Bounds.Width - padding.Left - padding.Right - border.Left - border.Right;
+        var availableHeight = PreviewViewport.Bounds.Height - padding.Top - padding.Bottom - border.Top - border.Bottom;
+        ViewModel.FitToViewport(Math.Max(1, availableWidth), Math.Max(1, availableHeight));
     }
 
     private async Task OpenImageAsync()
