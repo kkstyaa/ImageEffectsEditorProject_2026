@@ -142,7 +142,6 @@ public partial class MainWindow : Window
         try
         {
             await ViewModel.OpenImageAsync(files[0].TryGetLocalPath() ?? files[0].Path.LocalPath);
-            if (ViewModel.AutoFitOnOpen) FitImageToViewport();
         }
         catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось открыть изображение: {ex.Message}"; }
     }
