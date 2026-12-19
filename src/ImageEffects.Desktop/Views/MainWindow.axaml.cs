@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using System.IO;
 using Avalonia.Input.Platform;
 using ImageEffects.Desktop.ViewModels;
 
@@ -15,13 +17,39 @@ public partial class MainWindow : Window
     private Avalonia.Point _lastPanPoint;
     private bool _isPanning;
     private bool _isSavingOnClose;
+    private readonly string? _startupImagePath;
+    private bool _fitToWindowActive;
+    private bool _isApplyingFit;
 
-    public MainWindow()
+    public MainWindow(string? startupImagePath = null)
     {
+        _startupImagePath = startupImagePath;
         InitializeComponent();
         Opened += async (_, _) =>
         {
-            await ViewModel.RestoreApplicationStateAsync();
+            if (!string.IsNullOrWhiteSpace(_startupImagePath))
+            {
+                if (File.Exists(_startupImagePath))
+                {
+                    try { await ViewModel.OpenImageAsync(_startupImagePath); ApplyFitToViewport(); }
+                    catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось открыть изображение из аргумента запуска: {ex.Message}"; }
+                }
+                else ViewModel.StatusMessage = $"Файл не найден: {_startupImagePath}";
+            }
+            else
+            {
+                await ViewModel.RestoreApplicationStateAsync();
+                if (ViewModel.PreviewImage is not null) ApplyFitToViewport();
+            }
+        };
+        ViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.ZoomScale) && !_isApplyingFit)
+                _fitToWindowActive = false;
+        };
+        PreviewViewport.SizeChanged += (_, _) =>
+        {
+            if (_fitToWindowActive) ApplyFitToViewport();
         };
         Closing += async (_, e) =>
         {
@@ -124,7 +152,25 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private void FitImage_Click(object? sender, RoutedEventArgs e) => ViewModel.ResetZoomCommand.Execute(null);
+    private void ApplyFitToViewport()
+    {
+        if (PreviewViewport.Bounds.Width <= 0 || PreviewViewport.Bounds.Height <= 0) return;
+        _isApplyingFit = true;
+        try
+        {
+            ViewModel.FitToViewport(PreviewViewport.Bounds.Width, PreviewViewport.Bounds.Height);
+            _fitToWindowActive = true;
+        }
+        finally { _isApplyingFit = false; }
+    }
+
+    private void FitImage_Click(object? sender, RoutedEventArgs e) => ApplyFitToViewport();
+
+    private void ResetZoom_Click(object? sender, RoutedEventArgs e)
+    {
+        _fitToWindowActive = false;
+        ViewModel.ResetZoomCommand.Execute(null);
+    }
 
     private async Task OpenImageAsync()
     {
@@ -142,6 +188,7 @@ public partial class MainWindow : Window
         try
         {
             await ViewModel.OpenImageAsync(files[0].TryGetLocalPath() ?? files[0].Path.LocalPath);
+            ApplyFitToViewport();
         }
         catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось открыть изображение: {ex.Message}"; }
     }
