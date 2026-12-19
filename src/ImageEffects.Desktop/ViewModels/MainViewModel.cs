@@ -77,6 +77,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly EffectPipeline _pipeline = new();
     private readonly EffectPresetService _presetService = new();
     private RasterImage? _sourceImage;
+    private RasterImage? _previewSourceImage;
     private string? _sourcePath;
 
     private readonly Stack<string> _undoHistory = new();
@@ -366,8 +367,11 @@ public partial class MainViewModel : ViewModelBase
         StatusMessage = "Загрузка изображения…";
         try
         {
-            var loadedImage = await Task.Run(() => LoadRasterImage(path));
-            _sourceImage = loadedImage;
+            var loadedImages = await Task.Run(() =>
+                (Original: LoadRasterImage(path, downscale: false), Preview: LoadRasterImage(path, downscale: true)));
+            _sourceImage = loadedImages.Original;
+            _previewSourceImage = loadedImages.Preview;
+            var loadedImage = loadedImages.Original;
             _undoHistory.Clear(); _redoHistory.Clear(); _historyBaseline = CaptureHistoryState();
             OnPropertyChanged(nameof(CanUndo)); OnPropertyChanged(nameof(CanRedo));
             ZoomScale = 1.0;
@@ -375,7 +379,7 @@ public partial class MainViewModel : ViewModelBase
             PanOffsetY = 0;
             IsOriginalPreview = false;
             _sourcePath = path;
-            ImageInfo = $"{Path.GetFileName(path)} — {loadedImage.Width} × {loadedImage.Height} (рабочая копия, макс. сторона 2560 px)";
+            ImageInfo = $"{Path.GetFileName(path)} — {loadedImage.Width} × {loadedImage.Height}";
 
             var sidecar = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".json");
             if (File.Exists(sidecar))
@@ -406,19 +410,22 @@ public partial class MainViewModel : ViewModelBase
 
     private const int MaxWorkingImageSide = 2560;
 
-    private static RasterImage LoadRasterImage(string path)
+    private static RasterImage LoadRasterImage(string path, bool downscale)
     {
-        // Decode with a bounded working width first. This avoids allocating a full-size
-        // bitmap for very large camera photos before the editor can scale it down.
+        // Keep a full-resolution raster for export, and decode a separate bounded raster for preview.
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var decoded = Bitmap.DecodeToWidth(stream, MaxWorkingImageSide, BitmapInterpolationMode.HighQuality);
+        using var decoded = downscale
+            ? Bitmap.DecodeToWidth(stream, MaxWorkingImageSide, BitmapInterpolationMode.HighQuality)
+            : new Bitmap(stream);
 
         Bitmap workingBitmap = decoded;
         Bitmap? resizedBitmap = null;
         try
         {
             var decodedSize = decoded.PixelSize;
-            var scale = Math.Min(1.0, (double)MaxWorkingImageSide / Math.Max(decodedSize.Width, decodedSize.Height));
+            var scale = downscale
+                ? Math.Min(1.0, (double)MaxWorkingImageSide / Math.Max(decodedSize.Width, decodedSize.Height))
+                : 1.0;
             if (scale < 1.0)
             {
                 var targetSize = new PixelSize(
@@ -522,7 +529,7 @@ public partial class MainViewModel : ViewModelBase
         if (_sourceImage is null) return;
 
         var requestId = Interlocked.Increment(ref _previewRequestId);
-        var source = _sourceImage;
+        var source = _previewSourceImage ?? _sourceImage;
         var showOriginal = IsOriginalPreview;
         StatusMessage = "Обновление предпросмотра…";
 
