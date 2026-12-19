@@ -106,6 +106,18 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] private double zoomScale = 1.0;
     [ObservableProperty] private double panOffsetX;
     [ObservableProperty] private double panOffsetY;
+    [ObservableProperty] private bool isOriginalPreview;
+
+    public string OriginalPreviewButtonLabel => IsOriginalPreview ? "Показать результат" : "Показать оригинал";
+
+    partial void OnIsOriginalPreviewChanged(bool value)
+    {
+        OnPropertyChanged(nameof(OriginalPreviewButtonLabel));
+        RenderPreview();
+    }
+
+    [RelayCommand]
+    private void ToggleOriginalPreview() => IsOriginalPreview = !IsOriginalPreview;
 
     public string ZoomLabel => $"{ZoomScale:P0}";
 
@@ -158,7 +170,7 @@ public partial class MainViewModel : ViewModelBase
             pixels[i + 2] = (byte)Math.Min(255, pixels[i + 2] * 255 / alpha);
         }
         _sourceImage = new RasterImage(width, height, pixels);
-        ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0;
+        ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; IsOriginalPreview = false;
         _sourcePath = path;
         ImageInfo = $"{Path.GetFileName(path)} — {width} × {height}";
         RenderPreview();
@@ -223,7 +235,7 @@ public partial class MainViewModel : ViewModelBase
     private void RenderPreview()
     {
         if (_sourceImage is null) return;
-        var next = CreateBitmap(_pipeline.Render(_sourceImage));
+        var next = CreateBitmap(IsOriginalPreview ? _sourceImage.Clone() : _pipeline.Render(_sourceImage));
         var old = PreviewImage;
         PreviewImage = next;
         old?.Dispose();
