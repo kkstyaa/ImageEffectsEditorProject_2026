@@ -167,9 +167,9 @@ public partial class MainWindow : Window
     private async void OpenImage_Click(object? sender, RoutedEventArgs e) => await OpenImageAsync();
     private async void SaveImage_Click(object? sender, RoutedEventArgs e) => await SaveImageAsync();
     private async void CopyImage_Click(object? sender, RoutedEventArgs e) => await CopyImageToClipboardAsync();
-    private void SaveSidecar_Click(object? sender, RoutedEventArgs e)
+    private async void SaveSidecar_Click(object? sender, RoutedEventArgs e)
     {
-        try { ViewModel.SaveSidecar(); }
+        try { await ViewModel.SaveSidecarAsync(); }
         catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось сохранить параметры: {ex.Message}"; }
     }
 }
