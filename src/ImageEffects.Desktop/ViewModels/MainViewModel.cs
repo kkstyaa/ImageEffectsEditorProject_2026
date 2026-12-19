@@ -46,6 +46,15 @@ public partial class MainViewModel : ViewModelBase
 
     public ObservableCollection<EffectEntryViewModel> Effects { get; } = new();
     public IReadOnlyCollection<EffectInfo> AvailableEffects => EffectFactory.Available;
+    public int SelectedEffectIndex
+    {
+        get => AvailableEffects.ToList().FindIndex(effect => effect.Id == SelectedEffectId);
+        set
+        {
+            var effects = AvailableEffects.ToList();
+            if (value >= 0 && value < effects.Count) SelectedEffectId = effects[value].Id;
+        }
+    }
 
     [ObservableProperty] private string? selectedEffectId = "brightness";
     [ObservableProperty] private EffectEntryViewModel? selectedEffect;
