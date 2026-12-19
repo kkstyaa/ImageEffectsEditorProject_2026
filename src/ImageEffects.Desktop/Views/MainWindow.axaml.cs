@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using ImageEffects.Desktop.ViewModels;
 
@@ -10,6 +11,8 @@ namespace ImageEffects.Desktop.Views;
 public partial class MainWindow : Window
 {
     private MainViewModel ViewModel => (MainViewModel)DataContext!;
+    private Avalonia.Point _lastPanPoint;
+    private bool _isPanning;
 
     public MainWindow()
     {
@@ -41,6 +44,34 @@ public partial class MainWindow : Window
                 await SaveImageAsync(); e.Handled = true;
             }
         };
+    }
+
+    private void PreviewViewport_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (ViewModel.ZoomScale <= 1.0 || !e.GetCurrentPoint(PreviewViewport).Properties.IsLeftButtonPressed) return;
+        _isPanning = true;
+        _lastPanPoint = e.GetPosition(PreviewViewport);
+        e.Pointer.Capture(PreviewViewport);
+        e.Handled = true;
+    }
+
+    private void PreviewViewport_PointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_isPanning) return;
+        var current = e.GetPosition(PreviewViewport);
+        var delta = current - _lastPanPoint;
+        ViewModel.PanOffsetX += delta.X;
+        ViewModel.PanOffsetY += delta.Y;
+        _lastPanPoint = current;
+        e.Handled = true;
+    }
+
+    private void PreviewViewport_PointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_isPanning) return;
+        _isPanning = false;
+        e.Pointer.Capture(null);
+        e.Handled = true;
     }
 
     private async Task OpenImageAsync()
