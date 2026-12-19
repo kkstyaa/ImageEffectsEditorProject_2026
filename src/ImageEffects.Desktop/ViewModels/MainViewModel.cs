@@ -145,7 +145,48 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    public void OpenImage(string path)
+    public async Task OpenImageAsync(string path)
+    {
+        StatusMessage = "Загрузка изображения…";
+        try
+        {
+            var loadedImage = await Task.Run(() => LoadRasterImage(path));
+            _sourceImage = loadedImage;
+            ZoomScale = 1.0;
+            PanOffsetX = 0;
+            PanOffsetY = 0;
+            IsOriginalPreview = false;
+            _sourcePath = path;
+            ImageInfo = $"{Path.GetFileName(path)} — {loadedImage.Width} × {loadedImage.Height}";
+
+            var sidecar = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".json");
+            if (File.Exists(sidecar))
+            {
+                try
+                {
+                    LoadPresetFrom(sidecar);
+                    StatusMessage = $"Изображение открыто. Загружен пресет {Path.GetFileName(sidecar)}.";
+                }
+                catch (Exception ex)
+                {
+                    RenderPreview();
+                    StatusMessage = $"Изображение открыто, но пресет не загрузился: {ex.Message}";
+                }
+            }
+            else
+            {
+                RenderPreview();
+                StatusMessage = $"Открыто изображение: {Path.GetFileName(path)}";
+            }
+        }
+        catch
+        {
+            StatusMessage = "Не удалось загрузить изображение.";
+            throw;
+        }
+    }
+
+    private static RasterImage LoadRasterImage(string path)
     {
         using var bitmap = new Bitmap(path);
         var width = bitmap.PixelSize.Width;
@@ -160,27 +201,22 @@ public partial class MainViewModel : ViewModelBase
         {
             pinnedPixels.Free();
         }
+
         for (var i = 0; i < pixels.Length; i += 4)
         {
             var alpha = pixels[i + 3];
-            if (alpha == 0) { pixels[i] = pixels[i + 1] = pixels[i + 2] = 0; continue; }
+            if (alpha == 0)
+            {
+                pixels[i] = pixels[i + 1] = pixels[i + 2] = 0;
+                continue;
+            }
             if (alpha == 255) continue;
             pixels[i] = (byte)Math.Min(255, pixels[i] * 255 / alpha);
             pixels[i + 1] = (byte)Math.Min(255, pixels[i + 1] * 255 / alpha);
             pixels[i + 2] = (byte)Math.Min(255, pixels[i + 2] * 255 / alpha);
         }
-        _sourceImage = new RasterImage(width, height, pixels);
-        ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; IsOriginalPreview = false;
-        _sourcePath = path;
-        ImageInfo = $"{Path.GetFileName(path)} — {width} × {height}";
-        RenderPreview();
-        var sidecar = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".json");
-        if (File.Exists(sidecar))
-        {
-            try { LoadPresetFrom(sidecar); StatusMessage = $"Изображение открыто. Загружен пресет {Path.GetFileName(sidecar)}."; }
-            catch (Exception ex) { StatusMessage = $"Изображение открыто, но пресет не загрузился: {ex.Message}"; }
-        }
-        else StatusMessage = $"Открыто изображение: {Path.GetFileName(path)}";
+
+        return new RasterImage(width, height, pixels);
     }
 
     public Bitmap CreateRenderedBitmap()
