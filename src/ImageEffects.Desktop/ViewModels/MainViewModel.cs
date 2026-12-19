@@ -236,7 +236,6 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] private double panOffsetX;
     [ObservableProperty] private double panOffsetY;
     [ObservableProperty] private bool isOriginalPreview;
-    [ObservableProperty] private bool autoFitOnOpen = true;
 
     public string OriginalPreviewButtonLabel => IsOriginalPreview ? "Показать результат" : "Показать оригинал";
 
@@ -269,21 +268,6 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ResetZoom() { ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; }
 
-    public void FitToViewport(double viewportWidth, double viewportHeight)
-    {
-        if (_sourceImage is null || !double.IsFinite(viewportWidth) || !double.IsFinite(viewportHeight)
-            || viewportWidth <= 0 || viewportHeight <= 0) return;
-
-        var scaleX = viewportWidth / _sourceImage.Width;
-        var scaleY = viewportHeight / _sourceImage.Height;
-        var fitScale = Math.Min(scaleX, scaleY);
-        if (!double.IsFinite(fitScale) || fitScale <= 0) return;
-
-        ZoomScale = Math.Clamp(fitScale, MinZoomScale, MaxZoomScale);
-        PanOffsetX = 0;
-        PanOffsetY = 0;
-    }
-
     private string ApplicationStatePath
     {
         get
@@ -299,7 +283,6 @@ public partial class MainViewModel : ViewModelBase
         public string? LastImagePath { get; set; }
         public double ZoomScale { get; set; } = 1.0;
         public string? PresetPath { get; set; }
-        public bool AutoFitOnOpen { get; set; } = true;
     }
 
     public async Task RestoreApplicationStateAsync()
@@ -319,7 +302,6 @@ public partial class MainViewModel : ViewModelBase
             if (!string.IsNullOrWhiteSpace(state.PresetPath) && File.Exists(state.PresetPath))
                 await LoadPresetFromAsync(state.PresetPath);
             ZoomScale = Math.Clamp(state.ZoomScale, MinZoomScale, MaxZoomScale);
-            AutoFitOnOpen = state.AutoFitOnOpen;
             StatusMessage = "Предыдущая работа восстановлена.";
         }
         catch (Exception ex)
@@ -336,7 +318,6 @@ public partial class MainViewModel : ViewModelBase
             {
                 LastImagePath = _sourcePath,
                 ZoomScale = ZoomScale,
-                AutoFitOnOpen = AutoFitOnOpen,
                 PresetPath = Path.Combine(Path.GetDirectoryName(ApplicationStatePath)!, "session-preset.json")
             };
 
