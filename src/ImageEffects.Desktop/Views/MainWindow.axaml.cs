@@ -134,8 +134,8 @@ public partial class MainWindow : Window
     {
         if (PreviewViewport.Bounds.Width <= 0 || PreviewViewport.Bounds.Height <= 0) return;
         ViewModel.FitToViewport(
-            Math.Max(1, PreviewViewport.Bounds.Width - 32),
-            Math.Max(1, PreviewViewport.Bounds.Height - 32));
+            Math.Max(1, PreviewViewport.Bounds.Width - 16),
+            Math.Max(1, PreviewViewport.Bounds.Height - 16));
     }
 
     private async Task OpenImageAsync()
