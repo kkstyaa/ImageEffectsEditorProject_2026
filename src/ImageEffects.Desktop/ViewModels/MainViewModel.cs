@@ -1,4 +1,9 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Media;
@@ -10,6 +15,7 @@ using ImageEffects.Core;
 using ImageEffects.Core.Effects;
 using ImageEffects.Core.Pipeline;
 using ImageEffects.Core.Serialization;
+using IEffect = ImageEffects.Core.Effects.IEffect;
 
 namespace ImageEffects.Desktop.ViewModels;
 
