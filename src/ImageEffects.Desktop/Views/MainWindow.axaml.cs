@@ -18,6 +18,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Opened += async (_, _) => await ViewModel.RestoreApplicationStateAsync();
+        Closing += async (_, _) => await ViewModel.SaveApplicationStateAsync();
         KeyDown += async (_, e) =>
         {
             if (e.Key == Avalonia.Input.Key.F1)
