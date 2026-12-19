@@ -282,12 +282,11 @@ public partial class MainViewModel : ViewModelBase
     public void FitToViewport(double viewportWidth, double viewportHeight)
     {
         if (_previewSourceImage is null || viewportWidth <= 0 || viewportHeight <= 0) return;
-        const double padding = 16;
-        var availableWidth = Math.Max(1, viewportWidth - padding);
-        var availableHeight = Math.Max(1, viewportHeight - padding);
-        var scaleX = availableWidth / _previewSourceImage.Width;
-        var scaleY = availableHeight / _previewSourceImage.Height;
-        ZoomScale = Math.Clamp(Math.Min(scaleX, scaleY), MinZoomScale, 1.0);
+
+        // The Avalonia Image control now uses Stretch="Uniform" to fit the complete
+        // source image into the viewport. ZoomScale is therefore a multiplier over
+        // that fitted size, rather than a raw source-pixel scale.
+        ZoomScale = 1.0;
         PanOffsetX = 0;
         PanOffsetY = 0;
     }
