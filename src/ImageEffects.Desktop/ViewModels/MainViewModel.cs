@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Threading;
 using System.Text.Json;
 using System.Runtime.InteropServices;
 using Avalonia;
@@ -367,13 +368,37 @@ public partial class MainViewModel : ViewModelBase
         return bitmap;
     }
 
-    private void RenderPreview()
+    private int _previewRequestId;
+
+    private async void RenderPreview()
     {
         if (_sourceImage is null) return;
-        var next = CreateBitmap(IsOriginalPreview ? _sourceImage.Clone() : _pipeline.Render(_sourceImage));
-        var old = PreviewImage;
-        PreviewImage = next;
-        old?.Dispose();
+
+        var requestId = Interlocked.Increment(ref _previewRequestId);
+        var source = _sourceImage;
+        var showOriginal = IsOriginalPreview;
+        StatusMessage = "Обновление предпросмотра…";
+
+        try
+        {
+            // Все вычислительно тяжёлые операции выполняются вне UI-потока.
+            var rendered = await Task.Run(() => showOriginal ? source.Clone() : _pipeline.Render(source));
+
+            // Если за время обработки пользователь уже изменил настройки,
+            // устаревший результат не должен заменять более новый.
+            if (requestId != Volatile.Read(ref _previewRequestId)) return;
+
+            var nextBitmap = CreateBitmap(rendered);
+            var previous = PreviewImage;
+            PreviewImage = nextBitmap;
+            previous?.Dispose();
+            StatusMessage = "Предпросмотр обновлён.";
+        }
+        catch (Exception ex)
+        {
+            if (requestId == Volatile.Read(ref _previewRequestId))
+                StatusMessage = $"Не удалось обновить предпросмотр: {ex.Message}";
+        }
     }
 
     [RelayCommand] private void AddEffect()
