@@ -15,7 +15,14 @@ namespace ImageEffects.Desktop.ViewModels;
 
 public partial class EffectEntryViewModel : ObservableObject
 {
-    public EffectEntryViewModel(IEffect effect) => Effect = effect;
+    public EffectEntryViewModel(IEffect effect)
+    {
+        Effect = effect;
+        foreach (var parameter in effect.Parameters)
+            parameter.ValueChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        effect.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+    }
+    public event EventHandler? Changed;
     public IEffect Effect { get; }
     public string DisplayName => Effect.DisplayName;
     public IReadOnlyList<EffectParameter> Parameters => Effect.Parameters;
@@ -59,6 +66,15 @@ public partial class MainViewModel : ViewModelBase
         var height = bitmap.PixelSize.Height;
         var pixels = new byte[checked(width * height * 4)];
         bitmap.CopyPixels(new PixelRect(0, 0, width, height), pixels, width * 4);
+        for (var i = 0; i < pixels.Length; i += 4)
+        {
+            var alpha = pixels[i + 3];
+            if (alpha == 0) { pixels[i] = pixels[i + 1] = pixels[i + 2] = 0; continue; }
+            if (alpha == 255) continue;
+            pixels[i] = (byte)Math.Min(255, pixels[i] * 255 / alpha);
+            pixels[i + 1] = (byte)Math.Min(255, pixels[i + 1] * 255 / alpha);
+            pixels[i + 2] = (byte)Math.Min(255, pixels[i + 2] * 255 / alpha);
+        }
         _sourceImage = new RasterImage(width, height, pixels);
         _sourcePath = path;
         ImageInfo = $"{Path.GetFileName(path)} — {width} × {height}";
@@ -94,14 +110,14 @@ public partial class MainViewModel : ViewModelBase
         var loaded = _presetService.LoadAsync(path).GetAwaiter().GetResult();
         _pipeline.Clear();
         Effects.Clear();
-        foreach (var effect in loaded) { _pipeline.Add(effect); Effects.Add(new EffectEntryViewModel(effect)); }
+        foreach (var effect in loaded) { _pipeline.Add(effect); var entry = new EffectEntryViewModel(effect); entry.Changed += (_, _) => RenderPreview(); Effects.Add(entry); }
         SelectedEffect = Effects.FirstOrDefault();
         RenderPreview();
     }
 
     private static Bitmap CreateBitmap(RasterImage image)
     {
-        var bitmap = new WriteableBitmap(new PixelSize(image.Width, image.Height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        var bitmap = new WriteableBitmap(new PixelSize(image.Width, image.Height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
         using var framebuffer = bitmap.Lock();
         Marshal.Copy(image.Pixels, 0, framebuffer.Address, image.Pixels.Length);
         return bitmap;
@@ -121,8 +137,10 @@ public partial class MainViewModel : ViewModelBase
         if (string.IsNullOrWhiteSpace(SelectedEffectId)) return;
         var effect = EffectFactory.Create(SelectedEffectId);
         _pipeline.Add(effect);
-        Effects.Add(new EffectEntryViewModel(effect));
-        SelectedEffect = Effects.Last();
+        var entry = new EffectEntryViewModel(effect);
+        entry.Changed += (_, _) => RenderPreview();
+        Effects.Add(entry);
+        SelectedEffect = entry;
         RenderPreview();
         StatusMessage = $"Добавлен эффект «{effect.DisplayName}».";
     }
