@@ -22,6 +22,7 @@ using Sdcb.SimdCodecs.Abstractions;
 using Sdcb.SimdCodecs.Heif;
 using IEffect = ImageEffects.Core.Effects.IEffect;
 using RasterImage = ImageEffects.Core.RasterImage;
+using SdcbPixelFormat = Sdcb.SimdCodecs.Abstractions.PixelFormat;
 
 namespace ImageEffects.Desktop.ViewModels;
 
@@ -436,7 +437,7 @@ public partial class MainViewModel : ViewModelBase
         var encodedImage = File.ReadAllBytes(path);
         using var decodedImage = ImageCodecs.Decode(
             encodedImage,
-            PixelFormat.Bgra32,
+            SdcbPixelFormat.Bgra32,
             new DecodeOptions { ApplyOrientation = true });
 
         // Convert the decoded pixels to PNG so the existing Avalonia preview and raster pipeline
@@ -480,7 +481,7 @@ public partial class MainViewModel : ViewModelBase
             var pinnedPixels = GCHandle.Alloc(pixels, GCHandleType.Pinned);
             try
             {
-                workingBitmap.CopyPixels(new PixelRect(0, 0, width, height), pinnedPixels.AddrOfPinnedObject(), pixels.Length, width * 4);
+                workingBitmap.CopyPixels(new Avalonia.PixelRect(0, 0, width, height), pinnedPixels.AddrOfPinnedObject(), pixels.Length, width * 4);
             }
             finally
             {
@@ -547,7 +548,7 @@ public partial class MainViewModel : ViewModelBase
 
     private static Bitmap CreateBitmap(RasterImage image)
     {
-        var bitmap = new WriteableBitmap(new PixelSize(image.Width, image.Height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        var bitmap = new WriteableBitmap(new PixelSize(image.Width, image.Height), new Vector(96, 96), Avalonia.Platform.PixelFormat.Bgra8888, AlphaFormat.Premul);
         var premultiplied = (byte[])image.Pixels.Clone();
         for (var i = 0; i < premultiplied.Length; i += 4)
         {
