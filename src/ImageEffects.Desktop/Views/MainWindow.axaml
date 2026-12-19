@@ -3,20 +3,21 @@
         xmlns:vm="using:ImageEffects.Desktop.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1050" d:DesignHeight="700"
+        mc:Ignorable="d" d:DesignWidth="1180" d:DesignHeight="760"
         x:Class="ImageEffects.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Редактор эффектов растрового изображения"
-        Width="1050" Height="700" MinWidth="760" MinHeight="520">
+        Width="1180" Height="760" MinWidth="820" MinHeight="560">
 
-    <Design.DataContext>
-        <vm:MainViewModel />
-    </Design.DataContext>
+    <Design.DataContext><vm:MainViewModel /></Design.DataContext>
 
     <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="300,*" Margin="16">
         <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="0,0,0,14">
             <TextBlock Text="Редактор эффектов" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
-            <Button Content="Сохранить пресет" Command="{Binding SavePresetCommand}" Margin="18,0,0,0"/>
+            <Button Content="Открыть изображение" Click="OpenImage_Click" Margin="16,0,0,0"/>
+            <Button Content="Экспорт PNG" Click="SaveImage_Click"/>
+            <Button Content="Сохранить параметры рядом" Click="SaveSidecar_Click"/>
+            <Button Content="Сохранить пресет" Command="{Binding SavePresetCommand}"/>
             <Button Content="Загрузить пресет" Command="{Binding LoadPresetCommand}"/>
         </StackPanel>
 
@@ -25,20 +26,12 @@
                 <TextBlock Text="Цепочка эффектов" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10"/>
                 <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,0,0,10">
                     <ComboBox ItemsSource="{Binding AvailableEffects}" SelectedValue="{Binding SelectedEffectId}" SelectedValuePath="Id">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding DisplayName}"/>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
+                        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate>
                     </ComboBox>
                     <Button Grid.Column="1" Content="Добавить" Command="{Binding AddEffectCommand}"/>
                 </Grid>
                 <ListBox Grid.Row="2" ItemsSource="{Binding Effects}" SelectedItem="{Binding SelectedEffect}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <CheckBox Content="{Binding DisplayName}" IsChecked="{Binding IsEnabled}"/>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
+                    <ListBox.ItemTemplate><DataTemplate><CheckBox Content="{Binding DisplayName}" IsChecked="{Binding IsEnabled}"/></DataTemplate></ListBox.ItemTemplate>
                 </ListBox>
                 <Grid Grid.Row="3" ColumnDefinitions="*,*,*" ColumnSpacing="6" Margin="0,10,0,0">
                     <Button Content="↑ Выше" Command="{Binding MoveUpCommand}"/>
@@ -48,29 +41,12 @@
             </Grid>
         </Border>
 
-        <Border Grid.Row="1" Grid.Column="1" Margin="14,0,0,0" Padding="18" CornerRadius="8" BorderThickness="1" BorderBrush="#777777">
-            <Grid RowDefinitions="Auto,*">
-                <TextBlock Text="Параметры эффекта" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14"/>
-                <ScrollViewer Grid.Row="1">
-                    <StackPanel Spacing="14">
-                        <TextBlock Text="{Binding SelectedEffect.DisplayName}" FontSize="20"/>
-                        <ItemsControl ItemsSource="{Binding SelectedEffect.Parameters}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Spacing="5" Margin="0,4,0,10">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Text="{Binding DisplayName}"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding Value, StringFormat='{}{0:F0}'}"/>
-                                        </Grid>
-                                        <Slider Minimum="{Binding Min}" Maximum="{Binding Max}" Value="{Binding Value}" TickFrequency="1"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </ScrollViewer>
-            </Grid>
-        </Border>
+        <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,*" Margin="14,0,0,0">
+            <TextBlock Text="{Binding ImageInfo}" FontSize="15" Margin="0,0,0,8"/>
+            <Border Grid.Row="1" Padding="8" CornerRadius="8" BorderThickness="1" BorderBrush="#777777">
+                <Image Source="{Binding PreviewImage}" Stretch="Uniform"/>
+            </Border>
+        </Grid>
 
         <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding StatusMessage}" Margin="0,14,0,0" TextWrapping="Wrap"/>
     </Grid>
