@@ -23,10 +23,6 @@ public partial class MainWindow : Window
         {
             await ViewModel.RestoreApplicationStateAsync();
         };
-        PreviewViewport.SizeChanged += (_, _) =>
-        {
-            if (ViewModel.AutoFitOnOpen) FitImageToViewport();
-        };
         Closing += async (_, e) =>
         {
             if (_isSavingOnClose) return;
@@ -77,7 +73,7 @@ public partial class MainWindow : Window
             }
             else if (e.Key == Avalonia.Input.Key.D0 || e.Key == Avalonia.Input.Key.NumPad0)
             {
-                FitImageToViewport(); e.Handled = true;
+                ViewModel.ResetZoomCommand.Execute(null); e.Handled = true;
             }
             else if (e.Key == Avalonia.Input.Key.Add || e.Key == Avalonia.Input.Key.OemPlus)
             {
@@ -128,19 +124,7 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private void FitImage_Click(object? sender, RoutedEventArgs e) => FitImageToViewport();
-
-    private void FitImageToViewport()
-    {
-        if (PreviewViewport.Bounds.Width <= 0 || PreviewViewport.Bounds.Height <= 0) return;
-        // Bounds includes the border and padding. Subtract both so the image
-        // is fitted to the actual drawable area rather than the outer Border size.
-        var padding = PreviewViewport.Padding;
-        var border = PreviewViewport.BorderThickness;
-        var availableWidth = PreviewViewport.Bounds.Width - padding.Left - padding.Right - border.Left - border.Right;
-        var availableHeight = PreviewViewport.Bounds.Height - padding.Top - padding.Bottom - border.Top - border.Bottom;
-        ViewModel.FitToViewport(Math.Max(1, availableWidth), Math.Max(1, availableHeight));
-    }
+    private void FitImage_Click(object? sender, RoutedEventArgs e) => ViewModel.ResetZoomCommand.Execute(null);
 
     private async Task OpenImageAsync()
     {
