@@ -21,6 +21,7 @@ using Sdcb.SimdCodecs;
 using Sdcb.SimdCodecs.Abstractions;
 using Sdcb.SimdCodecs.Heif;
 using IEffect = ImageEffects.Core.Effects.IEffect;
+using RasterImage = ImageEffects.Core.RasterImage;
 
 namespace ImageEffects.Desktop.ViewModels;
 
