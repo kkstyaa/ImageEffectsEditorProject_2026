@@ -48,6 +48,14 @@ public partial class MainWindow : Window
             {
                 await CopyImageToClipboardAsync(); e.Handled = true;
             }
+            else if (e.Key == Avalonia.Input.Key.Z && e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Control))
+            {
+                ViewModel.UndoCommand.Execute(null); e.Handled = true;
+            }
+            else if (e.Key == Avalonia.Input.Key.Y && e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Control))
+            {
+                ViewModel.RedoCommand.Execute(null); e.Handled = true;
+            }
         };
     }
 
