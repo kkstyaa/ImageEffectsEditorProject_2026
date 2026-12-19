@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
-using Avalonia.Threading;
 using System.IO;
 using Avalonia.Input.Platform;
 using ImageEffects.Desktop.ViewModels;
@@ -101,7 +100,7 @@ public partial class MainWindow : Window
             }
             else if (e.Key == Avalonia.Input.Key.D0 || e.Key == Avalonia.Input.Key.NumPad0)
             {
-                ViewModel.ResetZoomCommand.Execute(null); e.Handled = true;
+                ApplyFitToViewport(); e.Handled = true;
             }
             else if (e.Key == Avalonia.Input.Key.Add || e.Key == Avalonia.Input.Key.OemPlus)
             {
