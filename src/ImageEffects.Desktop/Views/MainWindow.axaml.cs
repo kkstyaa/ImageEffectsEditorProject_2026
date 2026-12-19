@@ -56,6 +56,10 @@ public partial class MainWindow : Window
             {
                 ViewModel.RedoCommand.Execute(null); e.Handled = true;
             }
+            else if (e.Key == Avalonia.Input.Key.D0 || e.Key == Avalonia.Input.Key.NumPad0)
+            {
+                ViewModel.ResetZoomCommand.Execute(null); e.Handled = true;
+            }
         };
     }
 
