@@ -122,4 +122,17 @@ public class PipelineTests
         Assert.Throws<ArgumentException>(() => EffectFactory.Create("not-an-effect"));
     }
 
+    [Fact]
+    public void RasterImage_RejectsNonPositiveDimensions()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new RasterImage(0, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new RasterImage(1, 0));
+    }
+
+    [Fact]
+    public void RasterImage_RejectsDimensionsThatOverflowBufferSize()
+    {
+        Assert.Throws<OverflowException>(() => new RasterImage(int.MaxValue, 2));
+    }
+
 }
