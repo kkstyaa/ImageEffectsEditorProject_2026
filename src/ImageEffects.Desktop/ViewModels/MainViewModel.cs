@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Text.Json;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Media;
@@ -76,6 +77,99 @@ public partial class MainViewModel : ViewModelBase
     private readonly EffectPresetService _presetService = new();
     private RasterImage? _sourceImage;
     private string? _sourcePath;
+
+    private readonly Stack<string> _undoHistory = new();
+    private readonly Stack<string> _redoHistory = new();
+    private string _historyBaseline = "[]";
+    private const int HistoryLimit = 50;
+
+    private sealed class EffectState
+    {
+        public string Id { get; set; } = "";
+        public bool IsEnabled { get; set; }
+        public Dictionary<string, double> Parameters { get; set; } = new();
+    }
+
+    private string CaptureHistoryState() => JsonSerializer.Serialize(_pipeline.Effects.Select(effect =>
+        new EffectState
+        {
+            Id = effect.Id,
+            IsEnabled = effect.IsEnabled,
+            Parameters = effect.Parameters.ToDictionary(parameter => parameter.Name, parameter => parameter.Value)
+        }));
+
+    private void RecordHistoryBeforeChange()
+    {
+        PushHistory(_undoHistory, _historyBaseline);
+        _redoHistory.Clear();
+    }
+
+    private static void PushHistory(Stack<string> history, string state)
+    {
+        history.Push(state);
+        if (history.Count <= HistoryLimit) return;
+        var retained = history.Take(HistoryLimit).Reverse().ToArray();
+        history.Clear();
+        foreach (var item in retained) history.Push(item);
+    }
+
+    private void OnEffectChanged()
+    {
+        var current = CaptureHistoryState();
+        if (current != _historyBaseline)
+        {
+            PushHistory(_undoHistory, _historyBaseline);
+            _redoHistory.Clear();
+            _historyBaseline = current;
+            OnPropertyChanged(nameof(CanUndo));
+            OnPropertyChanged(nameof(CanRedo));
+        }
+        RenderPreview();
+    }
+
+    public bool CanUndo => _undoHistory.Count > 0;
+    public bool CanRedo => _redoHistory.Count > 0;
+
+    private void RestoreHistoryState(string state)
+    {
+        var items = JsonSerializer.Deserialize<List<EffectState>>(state) ?? new();
+        _pipeline.Clear();
+        Effects.Clear();
+        foreach (var item in items)
+        {
+            var effect = EffectFactory.Create(item.Id);
+            effect.IsEnabled = item.IsEnabled;
+            foreach (var parameter in effect.Parameters)
+                if (item.Parameters.TryGetValue(parameter.Name, out var value)) parameter.Value = value;
+            _pipeline.Add(effect);
+            var entry = new EffectEntryViewModel(effect);
+            entry.Changed += (_, _) => OnEffectChanged();
+            Effects.Add(entry);
+        }
+        SelectedEffect = Effects.FirstOrDefault();
+        _historyBaseline = CaptureHistoryState();
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+        RenderPreview();
+    }
+
+    [RelayCommand]
+    private void Undo()
+    {
+        if (!CanUndo) return;
+        PushHistory(_redoHistory, CaptureHistoryState());
+        RestoreHistoryState(_undoHistory.Pop());
+        StatusMessage = "Последнее действие отменено.";
+    }
+
+    [RelayCommand]
+    private void Redo()
+    {
+        if (!CanRedo) return;
+        PushHistory(_undoHistory, CaptureHistoryState());
+        RestoreHistoryState(_redoHistory.Pop());
+        StatusMessage = "Действие повторено.";
+    }
 
     public ObservableCollection<EffectEntryViewModel> Effects { get; } = new();
     public ObservableCollection<EffectParameterViewModel> SelectedEffectParameters { get; } = new();
@@ -152,6 +246,8 @@ public partial class MainViewModel : ViewModelBase
         {
             var loadedImage = await Task.Run(() => LoadRasterImage(path));
             _sourceImage = loadedImage;
+            _undoHistory.Clear(); _redoHistory.Clear(); _historyBaseline = CaptureHistoryState();
+            OnPropertyChanged(nameof(CanUndo)); OnPropertyChanged(nameof(CanRedo));
             ZoomScale = 1.0;
             PanOffsetX = 0;
             PanOffsetY = 0;
@@ -247,8 +343,11 @@ public partial class MainViewModel : ViewModelBase
         var loaded = _presetService.LoadAsync(path).GetAwaiter().GetResult();
         _pipeline.Clear();
         Effects.Clear();
-        foreach (var effect in loaded) { _pipeline.Add(effect); var entry = new EffectEntryViewModel(effect); entry.Changed += (_, _) => RenderPreview(); Effects.Add(entry); }
+        foreach (var effect in loaded) { _pipeline.Add(effect); var entry = new EffectEntryViewModel(effect); entry.Changed += (_, _) => OnEffectChanged(); Effects.Add(entry); }
         SelectedEffect = Effects.FirstOrDefault();
+        _historyBaseline = CaptureHistoryState();
+        _undoHistory.Clear(); _redoHistory.Clear();
+        OnPropertyChanged(nameof(CanUndo)); OnPropertyChanged(nameof(CanRedo));
         RenderPreview();
     }
 
@@ -281,11 +380,14 @@ public partial class MainViewModel : ViewModelBase
     {
         if (string.IsNullOrWhiteSpace(SelectedEffectId)) return;
         var effect = EffectFactory.Create(SelectedEffectId);
+        RecordHistoryBeforeChange();
         _pipeline.Add(effect);
         var entry = new EffectEntryViewModel(effect);
-        entry.Changed += (_, _) => RenderPreview();
+        entry.Changed += (_, _) => OnEffectChanged();
         Effects.Add(entry);
         SelectedEffect = entry;
+        _historyBaseline = CaptureHistoryState();
+        OnPropertyChanged(nameof(CanUndo)); OnPropertyChanged(nameof(CanRedo));
         RenderPreview();
         StatusMessage = $"Добавлен эффект «{effect.DisplayName}».";
     }
@@ -294,9 +396,12 @@ public partial class MainViewModel : ViewModelBase
     {
         if (SelectedEffect is null) return;
         var index = Effects.IndexOf(SelectedEffect);
+        RecordHistoryBeforeChange();
         _pipeline.Remove(SelectedEffect.Effect);
         Effects.Remove(SelectedEffect);
         SelectedEffect = Effects.Count == 0 ? null : Effects[Math.Clamp(index, 0, Effects.Count - 1)];
+        _historyBaseline = CaptureHistoryState();
+        OnPropertyChanged(nameof(CanUndo)); OnPropertyChanged(nameof(CanRedo));
         RenderPreview();
     }
 
@@ -305,7 +410,9 @@ public partial class MainViewModel : ViewModelBase
         if (SelectedEffect is null) return;
         var index = Effects.IndexOf(SelectedEffect);
         if (index <= 0) return;
-        _pipeline.Move(index, index - 1); Effects.Move(index, index - 1); RenderPreview();
+        RecordHistoryBeforeChange();
+        _pipeline.Move(index, index - 1); Effects.Move(index, index - 1);
+        _historyBaseline = CaptureHistoryState(); OnPropertyChanged(nameof(CanUndo)); OnPropertyChanged(nameof(CanRedo)); RenderPreview();
     }
 
     [RelayCommand] private void MoveDown()
@@ -313,7 +420,9 @@ public partial class MainViewModel : ViewModelBase
         if (SelectedEffect is null) return;
         var index = Effects.IndexOf(SelectedEffect);
         if (index < 0 || index >= Effects.Count - 1) return;
-        _pipeline.Move(index, index + 1); Effects.Move(index, index + 1); RenderPreview();
+        RecordHistoryBeforeChange();
+        _pipeline.Move(index, index + 1); Effects.Move(index, index + 1);
+        _historyBaseline = CaptureHistoryState(); OnPropertyChanged(nameof(CanUndo)); OnPropertyChanged(nameof(CanRedo)); RenderPreview();
     }
 
     [RelayCommand] private async Task SavePresetAsync()
