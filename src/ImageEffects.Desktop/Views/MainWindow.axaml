@@ -52,8 +52,7 @@
                 <Slider Minimum="0.01" Maximum="16" Value="{Binding ZoomScale, Mode=TwoWay}" Width="150" VerticalAlignment="Center"/>
                 <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="Увеличить"/>
                 <Button Content="100%" Command="{Binding ResetZoomCommand}" ToolTip.Tip="Масштаб 1:1 (один пиксель изображения на один экранный пиксель)"/>
-                <Button Content="Вписать в окно" Click="FitImage_Click" ToolTip.Tip="Показать изображение целиком в рабочей области (клавиша 0)"/>
-                <CheckBox Content="Автовписывание" IsChecked="{Binding AutoFitOnOpen, Mode=TwoWay}" VerticalAlignment="Center" ToolTip.Tip="Автоматически подгонять изображение при открытии и изменении размера окна"/>
+                <Button Content="Вписать в окно" Click="FitImage_Click" ToolTip.Tip="Вернуть исходный масштаб 100% (клавиша 0)"/>
                 <Button Content="{Binding OriginalPreviewButtonLabel}" Command="{Binding ToggleOriginalPreviewCommand}"/>
             </StackPanel>
             <Border x:Name="PreviewViewport" Grid.Row="2" Padding="8" CornerRadius="8" BorderThickness="1" BorderBrush="#777777" ClipToBounds="True" PointerPressed="PreviewViewport_PointerPressed" PointerMoved="PreviewViewport_PointerMoved" PointerReleased="PreviewViewport_PointerReleased">
