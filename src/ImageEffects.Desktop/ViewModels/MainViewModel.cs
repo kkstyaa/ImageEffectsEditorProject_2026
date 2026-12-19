@@ -69,7 +69,15 @@ public partial class MainViewModel : ViewModelBase
         var width = bitmap.PixelSize.Width;
         var height = bitmap.PixelSize.Height;
         var pixels = new byte[checked(width * height * 4)];
-        bitmap.CopyPixels(new PixelRect(0, 0, width, height), pixels, width * 4);
+        var pinnedPixels = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+        try
+        {
+            bitmap.CopyPixels(new PixelRect(0, 0, width, height), pinnedPixels.AddrOfPinnedObject(), pixels.Length, width * 4);
+        }
+        finally
+        {
+            pinnedPixels.Free();
+        }
         for (var i = 0; i < pixels.Length; i += 4)
         {
             var alpha = pixels[i + 3];
