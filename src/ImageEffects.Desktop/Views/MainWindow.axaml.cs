@@ -19,7 +19,15 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Opened += async (_, _) => await ViewModel.RestoreApplicationStateAsync();
+        Opened += async (_, _) =>
+        {
+            await ViewModel.RestoreApplicationStateAsync();
+            FitImageToViewport();
+        };
+        PreviewViewport.SizeChanged += (_, _) =>
+        {
+            if (ViewModel.AutoFitOnOpen) FitImageToViewport();
+        };
         Closing += async (_, e) =>
         {
             if (_isSavingOnClose) return;
@@ -70,7 +78,15 @@ public partial class MainWindow : Window
             }
             else if (e.Key == Avalonia.Input.Key.D0 || e.Key == Avalonia.Input.Key.NumPad0)
             {
-                ViewModel.ResetZoomCommand.Execute(null); e.Handled = true;
+                FitImageToViewport(); e.Handled = true;
+            }
+            else if (e.Key == Avalonia.Input.Key.Add || e.Key == Avalonia.Input.Key.OemPlus)
+            {
+                ViewModel.ZoomInCommand.Execute(null); e.Handled = true;
+            }
+            else if (e.Key == Avalonia.Input.Key.Subtract || e.Key == Avalonia.Input.Key.OemMinus)
+            {
+                ViewModel.ZoomOutCommand.Execute(null); e.Handled = true;
             }
         };
     }
@@ -113,6 +129,14 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
+    private void FitImageToViewport()
+    {
+        if (PreviewViewport.Bounds.Width <= 0 || PreviewViewport.Bounds.Height <= 0) return;
+        ViewModel.FitToViewport(
+            Math.Max(1, PreviewViewport.Bounds.Width - 32),
+            Math.Max(1, PreviewViewport.Bounds.Height - 32));
+    }
+
     private async Task OpenImageAsync()
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -126,7 +150,11 @@ public partial class MainWindow : Window
             }
         });
         if (files.Count == 0) return;
-        try { await ViewModel.OpenImageAsync(files[0].TryGetLocalPath() ?? files[0].Path.LocalPath); }
+        try
+        {
+            await ViewModel.OpenImageAsync(files[0].TryGetLocalPath() ?? files[0].Path.LocalPath);
+            if (ViewModel.AutoFitOnOpen) FitImageToViewport();
+        }
         catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось открыть изображение: {ex.Message}"; }
     }
 
