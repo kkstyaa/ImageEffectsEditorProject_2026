@@ -56,7 +56,7 @@
                 <Button Content="{Binding OriginalPreviewButtonLabel}" Command="{Binding ToggleOriginalPreviewCommand}"/>
             </StackPanel>
             <Border x:Name="PreviewViewport" Grid.Row="2" Padding="8" CornerRadius="8" BorderThickness="1" BorderBrush="#777777" ClipToBounds="True" PointerPressed="PreviewViewport_PointerPressed" PointerMoved="PreviewViewport_PointerMoved" PointerReleased="PreviewViewport_PointerReleased">
-                <Image Source="{Binding PreviewImage}" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image Source="{Binding PreviewImage}" Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                     <Image.RenderTransform>
                         <TransformGroup><ScaleTransform ScaleX="{Binding ZoomScale}" ScaleY="{Binding ZoomScale}"/><TranslateTransform X="{Binding PanOffsetX}" Y="{Binding PanOffsetY}"/></TransformGroup>
                     </Image.RenderTransform>
