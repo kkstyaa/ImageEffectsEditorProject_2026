@@ -255,21 +255,30 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(ZoomLabel));
     }
 
-    [RelayCommand]
-    private void ZoomIn() => ZoomScale = Math.Min(4.0, Math.Round(ZoomScale + 0.25, 2));
+    private const double MinZoomScale = 0.01;
+    private const double MaxZoomScale = 16.0;
 
     [RelayCommand]
-    private void ZoomOut() => ZoomScale = Math.Max(0.05, Math.Round(ZoomScale - 0.25, 2));
+    private void ZoomIn() => ZoomScale = Math.Min(MaxZoomScale, Math.Round(ZoomScale + 0.25, 2));
 
+    [RelayCommand]
+    private void ZoomOut() => ZoomScale = Math.Max(MinZoomScale, Math.Round(ZoomScale - 0.25, 2));
+
+    // 100% means one image pixel per logical display pixel (1:1).
     [RelayCommand]
     private void ResetZoom() { ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; }
 
     public void FitToViewport(double viewportWidth, double viewportHeight)
     {
-        if (_sourceImage is null || viewportWidth <= 0 || viewportHeight <= 0) return;
+        if (_sourceImage is null || !double.IsFinite(viewportWidth) || !double.IsFinite(viewportHeight)
+            || viewportWidth <= 0 || viewportHeight <= 0) return;
+
         var scaleX = viewportWidth / _sourceImage.Width;
         var scaleY = viewportHeight / _sourceImage.Height;
-        ZoomScale = Math.Clamp(Math.Min(scaleX, scaleY), 0.05, 4.0);
+        var fitScale = Math.Min(scaleX, scaleY);
+        if (!double.IsFinite(fitScale) || fitScale <= 0) return;
+
+        ZoomScale = Math.Clamp(fitScale, MinZoomScale, MaxZoomScale);
         PanOffsetX = 0;
         PanOffsetY = 0;
     }
@@ -308,7 +317,7 @@ public partial class MainViewModel : ViewModelBase
             await OpenImageAsync(state.LastImagePath);
             if (!string.IsNullOrWhiteSpace(state.PresetPath) && File.Exists(state.PresetPath))
                 await LoadPresetFromAsync(state.PresetPath);
-            ZoomScale = Math.Clamp(state.ZoomScale, 0.05, 4.0);
+            ZoomScale = Math.Clamp(state.ZoomScale, MinZoomScale, MaxZoomScale);
             AutoFitOnOpen = state.AutoFitOnOpen;
             StatusMessage = "Предыдущая работа восстановлена.";
         }
