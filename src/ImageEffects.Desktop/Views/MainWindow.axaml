@@ -49,9 +49,10 @@
             <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8" VerticalAlignment="Center">
                 <Button Content="−" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Уменьшить"/>
                 <TextBlock Text="{Binding ZoomLabel}" VerticalAlignment="Center" MinWidth="48" TextAlignment="Center"/>
-                <Slider Minimum="0.05" Maximum="4" Value="{Binding ZoomScale, Mode=TwoWay}" Width="150" VerticalAlignment="Center"/>
+                <Slider Minimum="0.01" Maximum="16" Value="{Binding ZoomScale, Mode=TwoWay}" Width="150" VerticalAlignment="Center"/>
                 <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="Увеличить"/>
-                <Button Content="Вписать в окно" Click="FitImage_Click" ToolTip.Tip="Подогнать изображение под рабочую область (клавиша 0)"/>
+                <Button Content="100%" Command="{Binding ResetZoomCommand}" ToolTip.Tip="Масштаб 1:1 (один пиксель изображения на один экранный пиксель)"/>
+                <Button Content="Вписать в окно" Click="FitImage_Click" ToolTip.Tip="Показать изображение целиком в рабочей области (клавиша 0)"/>
                 <CheckBox Content="Автовписывание" IsChecked="{Binding AutoFitOnOpen, Mode=TwoWay}" VerticalAlignment="Center" ToolTip.Tip="Автоматически подгонять изображение при открытии и изменении размера окна"/>
                 <Button Content="{Binding OriginalPreviewButtonLabel}" Command="{Binding ToggleOriginalPreviewCommand}"/>
             </StackPanel>
