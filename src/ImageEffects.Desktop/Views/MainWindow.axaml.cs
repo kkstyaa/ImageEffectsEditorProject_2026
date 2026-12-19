@@ -129,6 +129,8 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
+    private void FitImage_Click(object? sender, RoutedEventArgs e) => FitImageToViewport();
+
     private void FitImageToViewport()
     {
         if (PreviewViewport.Bounds.Width <= 0 || PreviewViewport.Bounds.Height <= 0) return;
