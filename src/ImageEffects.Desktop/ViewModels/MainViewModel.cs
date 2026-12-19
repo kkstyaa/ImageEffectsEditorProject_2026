@@ -103,6 +103,23 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] private string statusMessage = "Откройте изображение, чтобы начать работу.";
     [ObservableProperty] private Bitmap? previewImage;
     [ObservableProperty] private string imageInfo = "Изображение не загружено";
+    [ObservableProperty] private double zoomScale = 1.0;
+
+    public string ZoomLabel => $"{ZoomScale:P0}";
+
+    partial void OnZoomScaleChanged(double value)
+    {
+        OnPropertyChanged(nameof(ZoomLabel));
+    }
+
+    [RelayCommand]
+    private void ZoomIn() => ZoomScale = Math.Min(4.0, Math.Round(ZoomScale + 0.25, 2));
+
+    [RelayCommand]
+    private void ZoomOut() => ZoomScale = Math.Max(0.25, Math.Round(ZoomScale - 0.25, 2));
+
+    [RelayCommand]
+    private void ResetZoom() => ZoomScale = 1.0;
 
     private string PresetPath
     {
