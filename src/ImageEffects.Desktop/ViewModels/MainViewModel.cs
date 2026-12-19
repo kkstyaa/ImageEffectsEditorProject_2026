@@ -1,6 +1,12 @@
 using System.Collections.ObjectModel;
+using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ImageEffects.Core;
 using ImageEffects.Core.Effects;
 using ImageEffects.Core.Pipeline;
 using ImageEffects.Core.Serialization;
@@ -13,16 +19,10 @@ public partial class EffectEntryViewModel : ObservableObject
     public IEffect Effect { get; }
     public string DisplayName => Effect.DisplayName;
     public IReadOnlyList<EffectParameter> Parameters => Effect.Parameters;
-
     public bool IsEnabled
     {
         get => Effect.IsEnabled;
-        set
-        {
-            if (Effect.IsEnabled == value) return;
-            Effect.IsEnabled = value;
-            OnPropertyChanged();
-        }
+        set { if (Effect.IsEnabled == value) return; Effect.IsEnabled = value; OnPropertyChanged(); }
     }
 }
 
@@ -30,18 +30,17 @@ public partial class MainViewModel : ViewModelBase
 {
     private readonly EffectPipeline _pipeline = new();
     private readonly EffectPresetService _presetService = new();
+    private RasterImage? _sourceImage;
+    private string? _sourcePath;
 
     public ObservableCollection<EffectEntryViewModel> Effects { get; } = new();
     public IReadOnlyCollection<EffectInfo> AvailableEffects => EffectFactory.Available;
 
-    [ObservableProperty]
-    private string? selectedEffectId = "brightness";
-
-    [ObservableProperty]
-    private EffectEntryViewModel? selectedEffect;
-
-    [ObservableProperty]
-    private string statusMessage = "Добавьте эффект в цепочку или загрузите пресет.";
+    [ObservableProperty] private string? selectedEffectId = "brightness";
+    [ObservableProperty] private EffectEntryViewModel? selectedEffect;
+    [ObservableProperty] private string statusMessage = "Откройте изображение, чтобы начать работу.";
+    [ObservableProperty] private Bitmap? previewImage;
+    [ObservableProperty] private string imageInfo = "Изображение не загружено";
 
     private string PresetPath
     {
@@ -53,78 +52,116 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
-    private void AddEffect()
+    public void OpenImage(string path)
+    {
+        using var bitmap = new Bitmap(path);
+        var width = bitmap.PixelSize.Width;
+        var height = bitmap.PixelSize.Height;
+        var pixels = new byte[checked(width * height * 4)];
+        bitmap.CopyPixels(new PixelRect(0, 0, width, height), pixels, width * 4);
+        _sourceImage = new RasterImage(width, height, pixels);
+        _sourcePath = path;
+        ImageInfo = $"{Path.GetFileName(path)} — {width} × {height}";
+        RenderPreview();
+        var sidecar = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".json");
+        if (File.Exists(sidecar))
+        {
+            try { LoadPresetFrom(sidecar); StatusMessage = $"Изображение открыто. Загружен пресет {Path.GetFileName(sidecar)}."; }
+            catch (Exception ex) { StatusMessage = $"Изображение открыто, но пресет не загрузился: {ex.Message}"; }
+        }
+        else StatusMessage = $"Открыто изображение: {Path.GetFileName(path)}";
+    }
+
+    public void SaveImage(string path)
+    {
+        if (_sourceImage is null) throw new InvalidOperationException("Сначала откройте изображение.");
+        using var bitmap = CreateBitmap(_pipeline.Render(_sourceImage));
+        using var stream = File.Create(path);
+        bitmap.Save(stream);
+        StatusMessage = $"Результат сохранён: {path}";
+    }
+
+    public void SaveSidecar()
+    {
+        if (_sourcePath is null) throw new InvalidOperationException("Сначала откройте изображение.");
+        var sidecar = Path.Combine(Path.GetDirectoryName(_sourcePath)!, Path.GetFileNameWithoutExtension(_sourcePath) + ".json");
+        _presetService.SaveAsync(sidecar, _pipeline.Effects).GetAwaiter().GetResult();
+        StatusMessage = $"Параметры сохранены: {sidecar}";
+    }
+
+    private void LoadPresetFrom(string path)
+    {
+        var loaded = _presetService.LoadAsync(path).GetAwaiter().GetResult();
+        _pipeline.Clear();
+        Effects.Clear();
+        foreach (var effect in loaded) { _pipeline.Add(effect); Effects.Add(new EffectEntryViewModel(effect)); }
+        SelectedEffect = Effects.FirstOrDefault();
+        RenderPreview();
+    }
+
+    private static Bitmap CreateBitmap(RasterImage image)
+    {
+        var bitmap = new WriteableBitmap(new PixelSize(image.Width, image.Height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        using var framebuffer = bitmap.Lock();
+        Marshal.Copy(image.Pixels, 0, framebuffer.Address, image.Pixels.Length);
+        return bitmap;
+    }
+
+    private void RenderPreview()
+    {
+        if (_sourceImage is null) return;
+        var next = CreateBitmap(_pipeline.Render(_sourceImage));
+        var old = PreviewImage;
+        PreviewImage = next;
+        old?.Dispose();
+    }
+
+    [RelayCommand] private void AddEffect()
     {
         if (string.IsNullOrWhiteSpace(SelectedEffectId)) return;
         var effect = EffectFactory.Create(SelectedEffectId);
         _pipeline.Add(effect);
-        var entry = new EffectEntryViewModel(effect);
-        Effects.Add(entry);
-        SelectedEffect = entry;
+        Effects.Add(new EffectEntryViewModel(effect));
+        SelectedEffect = Effects.Last();
+        RenderPreview();
         StatusMessage = $"Добавлен эффект «{effect.DisplayName}».";
     }
 
-    [RelayCommand]
-    private void RemoveEffect()
+    [RelayCommand] private void RemoveEffect()
     {
         if (SelectedEffect is null) return;
         var index = Effects.IndexOf(SelectedEffect);
         _pipeline.Remove(SelectedEffect.Effect);
         Effects.Remove(SelectedEffect);
         SelectedEffect = Effects.Count == 0 ? null : Effects[Math.Clamp(index, 0, Effects.Count - 1)];
-        StatusMessage = "Эффект удалён.";
+        RenderPreview();
     }
 
-    [RelayCommand]
-    private void MoveUp()
+    [RelayCommand] private void MoveUp()
     {
         if (SelectedEffect is null) return;
         var index = Effects.IndexOf(SelectedEffect);
         if (index <= 0) return;
-        _pipeline.Move(index, index - 1);
-        Effects.Move(index, index - 1);
-        StatusMessage = "Порядок эффектов изменён.";
+        _pipeline.Move(index, index - 1); Effects.Move(index, index - 1); RenderPreview();
     }
 
-    [RelayCommand]
-    private void MoveDown()
+    [RelayCommand] private void MoveDown()
     {
         if (SelectedEffect is null) return;
         var index = Effects.IndexOf(SelectedEffect);
         if (index < 0 || index >= Effects.Count - 1) return;
-        _pipeline.Move(index, index + 1);
-        Effects.Move(index, index + 1);
-        StatusMessage = "Порядок эффектов изменён.";
+        _pipeline.Move(index, index + 1); Effects.Move(index, index + 1); RenderPreview();
     }
 
-    [RelayCommand]
-    private async Task SavePresetAsync()
+    [RelayCommand] private async Task SavePresetAsync()
     {
-        try
-        {
-            await _presetService.SaveAsync(PresetPath, _pipeline.Effects);
-            StatusMessage = $"Пресет сохранён: {PresetPath}";
-        }
+        try { await _presetService.SaveAsync(PresetPath, _pipeline.Effects); StatusMessage = $"Пресет сохранён: {PresetPath}"; }
         catch (Exception ex) { StatusMessage = $"Ошибка сохранения: {ex.Message}"; }
     }
 
-    [RelayCommand]
-    private async Task LoadPresetAsync()
+    [RelayCommand] private async Task LoadPresetAsync()
     {
-        try
-        {
-            var loaded = await _presetService.LoadAsync(PresetPath);
-            _pipeline.Clear();
-            Effects.Clear();
-            foreach (var effect in loaded)
-            {
-                _pipeline.Add(effect);
-                Effects.Add(new EffectEntryViewModel(effect));
-            }
-            SelectedEffect = Effects.FirstOrDefault();
-            StatusMessage = $"Загружено эффектов: {Effects.Count}.";
-        }
+        try { LoadPresetFrom(PresetPath); StatusMessage = $"Загружено эффектов: {Effects.Count}."; }
         catch (FileNotFoundException) { StatusMessage = "Файл пресета ещё не создан. Сначала сохраните пресет."; }
         catch (Exception ex) { StatusMessage = $"Ошибка загрузки: {ex.Message}"; }
     }
