@@ -1,0 +1,41 @@
+name: Build, test and package
+
+on:
+  push:
+    branches: [feature/editor-foundation]
+  pull_request:
+    branches: [feature/editor-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/editor-foundation
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore ImageEffectsEditor.slnx
+      - name: Build
+        run: dotnet build ImageEffectsEditor.slnx --configuration Release --no-restore
+      - name: Test
+        run: dotnet test ImageEffectsEditor.slnx --configuration Release --no-build --logger "trx;LogFileName=tests.trx"
+      - name: Package source
+        if: always()
+        run: |
+          mkdir -p dist
+          git archive --format=zip --output=dist/ImageEffectsEditorProject_2026.zip HEAD
+      - name: Upload source archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImageEffectsEditorProject_2026
+          path: dist/ImageEffectsEditorProject_2026.zip
+          if-no-files-found: error
+          retention-days: 30
