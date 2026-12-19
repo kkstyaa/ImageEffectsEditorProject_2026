@@ -18,8 +18,6 @@ public partial class EffectEntryViewModel : ObservableObject
     public EffectEntryViewModel(IEffect effect)
     {
         Effect = effect;
-        foreach (var parameter in effect.Parameters)
-            parameter.ValueChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
         effect.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
     }
     public event EventHandler? Changed;
@@ -117,9 +115,17 @@ public partial class MainViewModel : ViewModelBase
 
     private static Bitmap CreateBitmap(RasterImage image)
     {
-        var bitmap = new WriteableBitmap(new PixelSize(image.Width, image.Height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
+        var bitmap = new WriteableBitmap(new PixelSize(image.Width, image.Height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        var premultiplied = (byte[])image.Pixels.Clone();
+        for (var i = 0; i < premultiplied.Length; i += 4)
+        {
+            var alpha = premultiplied[i + 3];
+            premultiplied[i] = (byte)(premultiplied[i] * alpha / 255);
+            premultiplied[i + 1] = (byte)(premultiplied[i + 1] * alpha / 255);
+            premultiplied[i + 2] = (byte)(premultiplied[i + 2] * alpha / 255);
+        }
         using var framebuffer = bitmap.Lock();
-        Marshal.Copy(image.Pixels, 0, framebuffer.Address, image.Pixels.Length);
+        Marshal.Copy(premultiplied, 0, framebuffer.Address, premultiplied.Length);
         return bitmap;
     }
 
