@@ -268,6 +268,19 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ResetZoom() { ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; }
 
+    public void FitToViewport(double viewportWidth, double viewportHeight)
+    {
+        if (_previewSourceImage is null || viewportWidth <= 0 || viewportHeight <= 0) return;
+        const double padding = 16;
+        var availableWidth = Math.Max(1, viewportWidth - padding);
+        var availableHeight = Math.Max(1, viewportHeight - padding);
+        var scaleX = availableWidth / _previewSourceImage.Width;
+        var scaleY = availableHeight / _previewSourceImage.Height;
+        ZoomScale = Math.Clamp(Math.Min(scaleX, scaleY), MinZoomScale, 1.0);
+        PanOffsetX = 0;
+        PanOffsetY = 0;
+    }
+
     private string ApplicationStatePath
     {
         get
