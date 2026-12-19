@@ -82,6 +82,8 @@ public partial class MainViewModel : ViewModelBase
     private readonly Stack<string> _undoHistory = new();
     private readonly Stack<string> _redoHistory = new();
     private string _historyBaseline = "[]";
+    private string? _parameterEditStartState;
+    private bool _isParameterEditInProgress;
     private const int HistoryLimit = 50;
 
     private sealed class EffectState
@@ -114,9 +116,40 @@ public partial class MainViewModel : ViewModelBase
         foreach (var item in retained) history.Push(item);
     }
 
+    public void BeginParameterEdit()
+    {
+        if (_isParameterEditInProgress) return;
+        _parameterEditStartState = CaptureHistoryState();
+        _isParameterEditInProgress = true;
+    }
+
+    public void EndParameterEdit()
+    {
+        if (!_isParameterEditInProgress) return;
+        _isParameterEditInProgress = false;
+
+        var before = _parameterEditStartState;
+        _parameterEditStartState = null;
+        var current = CaptureHistoryState();
+        if (before is not null && current != before)
+        {
+            PushHistory(_undoHistory, before);
+            _redoHistory.Clear();
+            _historyBaseline = current;
+            OnPropertyChanged(nameof(CanUndo));
+            OnPropertyChanged(nameof(CanRedo));
+        }
+    }
+
     private void OnEffectChanged()
     {
         var current = CaptureHistoryState();
+        if (_isParameterEditInProgress)
+        {
+            _historyBaseline = current;
+            RenderPreview();
+            return;
+        }
         if (current != _historyBaseline)
         {
             PushHistory(_undoHistory, _historyBaseline);
