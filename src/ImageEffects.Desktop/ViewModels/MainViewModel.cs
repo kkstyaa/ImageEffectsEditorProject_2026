@@ -236,6 +236,7 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] private double panOffsetY;
     [ObservableProperty] private bool isOriginalPreview;
     [ObservableProperty] private bool autoFitOnOpen = true;
+    [ObservableProperty] private bool isFitToViewport;
 
     public string OriginalPreviewButtonLabel => IsOriginalPreview ? "Показать результат" : "Показать оригинал";
 
@@ -248,7 +249,9 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleOriginalPreview() => IsOriginalPreview = !IsOriginalPreview;
 
-    public string ZoomLabel => $"{ZoomScale:P0}";
+    public string ZoomLabel => IsFitToViewport ? "100%" : $"{ZoomScale:P0}";
+
+    partial void OnIsFitToViewportChanged(bool value) => OnPropertyChanged(nameof(ZoomLabel));
 
     partial void OnZoomScaleChanged(double value)
     {
@@ -256,13 +259,13 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ZoomIn() => ZoomScale = Math.Min(4.0, Math.Round(ZoomScale + 0.25, 2));
+    private void ZoomIn() { IsFitToViewport = false; ZoomScale = Math.Min(4.0, Math.Round(ZoomScale + 0.25, 2)); }
 
     [RelayCommand]
-    private void ZoomOut() => ZoomScale = Math.Max(0.05, Math.Round(ZoomScale - 0.25, 2));
+    private void ZoomOut() { IsFitToViewport = false; ZoomScale = Math.Max(0.05, Math.Round(ZoomScale - 0.25, 2)); }
 
     [RelayCommand]
-    private void ResetZoom() { ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; }
+    private void ResetZoom() { IsFitToViewport = false; ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; }
 
     public void FitToViewport(double viewportWidth, double viewportHeight)
     {
@@ -270,6 +273,7 @@ public partial class MainViewModel : ViewModelBase
         var scaleX = viewportWidth / _sourceImage.Width;
         var scaleY = viewportHeight / _sourceImage.Height;
         ZoomScale = Math.Clamp(Math.Min(scaleX, scaleY), 0.05, 4.0);
+        IsFitToViewport = true;
         PanOffsetX = 0;
         PanOffsetY = 0;
     }
@@ -290,6 +294,7 @@ public partial class MainViewModel : ViewModelBase
         public double ZoomScale { get; set; } = 1.0;
         public string? PresetPath { get; set; }
         public bool AutoFitOnOpen { get; set; } = true;
+        public bool IsFitToViewport { get; set; }
     }
 
     public async Task RestoreApplicationStateAsync()
@@ -309,6 +314,7 @@ public partial class MainViewModel : ViewModelBase
             if (!string.IsNullOrWhiteSpace(state.PresetPath) && File.Exists(state.PresetPath))
                 await LoadPresetFromAsync(state.PresetPath);
             ZoomScale = Math.Clamp(state.ZoomScale, 0.05, 4.0);
+            IsFitToViewport = state.IsFitToViewport;
             AutoFitOnOpen = state.AutoFitOnOpen;
             StatusMessage = "Предыдущая работа восстановлена.";
         }
@@ -326,6 +332,7 @@ public partial class MainViewModel : ViewModelBase
             {
                 LastImagePath = _sourcePath,
                 ZoomScale = ZoomScale,
+                IsFitToViewport = IsFitToViewport,
                 AutoFitOnOpen = AutoFitOnOpen,
                 PresetPath = Path.Combine(Path.GetDirectoryName(ApplicationStatePath)!, "session-preset.json")
             };
@@ -362,6 +369,7 @@ public partial class MainViewModel : ViewModelBase
             _undoHistory.Clear(); _redoHistory.Clear(); _historyBaseline = CaptureHistoryState();
             OnPropertyChanged(nameof(CanUndo)); OnPropertyChanged(nameof(CanRedo));
             ZoomScale = 1.0;
+            IsFitToViewport = false;
             PanOffsetX = 0;
             PanOffsetY = 0;
             IsOriginalPreview = false;
