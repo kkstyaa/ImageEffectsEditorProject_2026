@@ -20,6 +20,8 @@
             <Button Content="Сохранить параметры рядом" Click="SaveSidecar_Click"/>
             <Button Content="Сохранить пресет" Command="{Binding SavePresetCommand}"/>
             <Button Content="Загрузить пресет" Command="{Binding LoadPresetCommand}"/>
+            <Button Content="↶ Отменить" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="Ctrl+Z"/>
+            <Button Content="↷ Повторить" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="Ctrl+Y"/>
         </StackPanel>
 
         <Border Grid.Row="1" Grid.Column="0" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#777777">
