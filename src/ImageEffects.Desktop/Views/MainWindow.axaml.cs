@@ -20,7 +20,11 @@ public partial class MainWindow : Window
     private bool _fitToWindowActive;
     private bool _isApplyingFit;
 
-    public MainWindow(string? startupImagePath = null)
+    public MainWindow() : this(null)
+    {
+    }
+
+    public MainWindow(string? startupImagePath)
     {
         _startupImagePath = startupImagePath;
         InitializeComponent();
