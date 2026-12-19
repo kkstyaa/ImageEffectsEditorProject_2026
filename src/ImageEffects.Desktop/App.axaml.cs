@@ -20,7 +20,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var startupImagePath = desktop.Args.FirstOrDefault(arg => !string.IsNullOrWhiteSpace(arg) && !arg.StartsWith("--", StringComparison.Ordinal));
+            var startupImagePath = (desktop.Args ?? Array.Empty<string>()).FirstOrDefault(arg => !string.IsNullOrWhiteSpace(arg) && !arg.StartsWith("--", StringComparison.Ordinal));
             desktop.MainWindow = new MainWindow(startupImagePath)
             {
                 DataContext = new MainViewModel(),
