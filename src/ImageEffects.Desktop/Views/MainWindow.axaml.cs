@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
+using Avalonia.Input.Platform;
 using ImageEffects.Desktop.ViewModels;
 
 namespace ImageEffects.Desktop.Views;
@@ -42,6 +43,10 @@ public partial class MainWindow : Window
             else if (e.Key == Avalonia.Input.Key.S && e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Control))
             {
                 await SaveImageAsync(); e.Handled = true;
+            }
+            else if (e.Key == Avalonia.Input.Key.C && e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Control) && e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Shift))
+            {
+                await CopyImageToClipboardAsync(); e.Handled = true;
             }
         };
     }
@@ -91,8 +96,28 @@ public partial class MainWindow : Window
         catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось открыть изображение: {ex.Message}"; }
     }
 
-    private async Task SaveImageAsync()
+    private async Task CopyImageToClipboardAsync()
     {
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is null)
+        {
+            ViewModel.StatusMessage = "Буфер обмена недоступен на этой платформе.";
+            return;
+        }
+        try
+        {
+            using var bitmap = ViewModel.CreateRenderedBitmap();
+            await clipboard.SetBitmapAsync(bitmap);
+            await clipboard.FlushAsync();
+            ViewModel.StatusMessage = "Обработанное изображение скопировано в буфер обмена.";
+        }
+        catch (Exception ex)
+        {
+            ViewModel.StatusMessage = $"Не удалось скопировать изображение: {ex.Message}";
+        }
+    }
+
+    private async Task SaveImageAsync()    {
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "Экспорт изображения",
@@ -107,6 +132,7 @@ public partial class MainWindow : Window
 
     private async void OpenImage_Click(object? sender, RoutedEventArgs e) => await OpenImageAsync();
     private async void SaveImage_Click(object? sender, RoutedEventArgs e) => await SaveImageAsync();
+    private async void CopyImage_Click(object? sender, RoutedEventArgs e) => await CopyImageToClipboardAsync();
     private void SaveSidecar_Click(object? sender, RoutedEventArgs e)
     {
         try { ViewModel.SaveSidecar(); }
