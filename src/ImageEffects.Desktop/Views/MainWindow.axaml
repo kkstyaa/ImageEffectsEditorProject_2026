@@ -76,7 +76,7 @@
                                         <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap"/>
                                         <TextBlock Grid.Column="1" Text="{Binding ValueLabel}" Margin="8,0,0,0"/>
                                     </Grid>
-                                    <Slider Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Value="{Binding Value, Mode=TwoWay}"/>
+                                    <Slider Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Value="{Binding Value, Mode=TwoWay}" PointerPressed="ParameterSlider_PointerPressed" PointerReleased="ParameterSlider_PointerReleased"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
