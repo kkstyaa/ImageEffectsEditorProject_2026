@@ -111,7 +111,7 @@ internal static class BmpCodec
                 image.Pixels[dst] = row[src];
                 image.Pixels[dst + 1] = row[src + 1];
                 image.Pixels[dst + 2] = row[src + 2];
-                image.Pixels[dst + 3] = bits == 32 ? row[src + 3] : (byte)255;
+                image.Pixels[dst + 3] = 255; // BI_RGB does not define a reliable alpha channel.
             }
         }
         return image;
