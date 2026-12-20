@@ -525,10 +525,77 @@ public partial class MainViewModel : ViewModelBase
     public void SaveImage(string path)
     {
         if (_sourceImage is null) throw new InvalidOperationException("Сначала откройте изображение.");
-        using var bitmap = CreateBitmap(_pipeline.Render(_sourceImage));
+
+        var extension = Path.GetExtension(path).ToLowerInvariant();
+        var rendered = _pipeline.Render(_sourceImage);
+
+        switch (extension)
+        {
+            case ".png":
+                using (var bitmap = CreateBitmap(rendered))
+                using (var stream = File.Create(path))
+                    bitmap.Save(stream, new PngBitmapEncoderOptions());
+                break;
+
+            case ".jpg":
+            case ".jpeg":
+                // JPEG has no alpha channel. Composite transparent pixels over white
+                // so transparent areas do not unexpectedly become black.
+                var opaque = (byte[])rendered.Pixels.Clone();
+                for (var i = 0; i < opaque.Length; i += 4)
+                {
+                    var alpha = opaque[i + 3];
+                    opaque[i] = (byte)((opaque[i] * alpha + 255 * (255 - alpha)) / 255);
+                    opaque[i + 1] = (byte)((opaque[i + 1] * alpha + 255 * (255 - alpha)) / 255);
+                    opaque[i + 2] = (byte)((opaque[i + 2] * alpha + 255 * (255 - alpha)) / 255);
+                    opaque[i + 3] = 255;
+                }
+                using (var bitmap = CreateBitmap(new RasterImage(rendered.Width, rendered.Height, opaque)))
+                using (var stream = File.Create(path))
+                    bitmap.Save(stream, new JpegBitmapEncoderOptions { Quality = 95 });
+                break;
+
+            case ".bmp":
+                SaveBitmapFile(path, rendered);
+                break;
+
+            default:
+                throw new NotSupportedException(
+                    $"Формат «{extension}» не поддерживается. Выберите PNG, JPEG или BMP.");
+        }
+
+        StatusMessage = $"Результат сохранён ({extension.TrimStart('.').ToUpperInvariant()}): {path}";
+    }
+
+    private static void SaveBitmapFile(string path, RasterImage image)
+    {
+        // Write an uncompressed 32-bit BGRA BMP with a top-down DIB.
+        // This keeps the exported pixels in the same order as RasterImage.
+        const int fileHeaderSize = 14;
+        const int infoHeaderSize = 40;
+        var pixelDataSize = checked(image.Width * image.Height * 4);
+        var fileSize = checked(fileHeaderSize + infoHeaderSize + pixelDataSize);
+
         using var stream = File.Create(path);
-        bitmap.Save(stream, new PngBitmapEncoderOptions());
-        StatusMessage = $"Результат сохранён: {path}";
+        using var writer = new BinaryWriter(stream);
+        writer.Write((ushort)0x4D42); // BM
+        writer.Write(fileSize);
+        writer.Write((ushort)0);
+        writer.Write((ushort)0);
+        writer.Write(fileHeaderSize + infoHeaderSize);
+
+        writer.Write(infoHeaderSize);
+        writer.Write(image.Width);
+        writer.Write(-image.Height); // top-down rows
+        writer.Write((ushort)1);
+        writer.Write((ushort)32);
+        writer.Write(0); // BI_RGB, uncompressed
+        writer.Write(pixelDataSize);
+        writer.Write(2835); // 72 DPI
+        writer.Write(2835);
+        writer.Write(0);
+        writer.Write(0);
+        writer.Write(image.Pixels);
     }
 
     public async Task SaveSidecarAsync()
