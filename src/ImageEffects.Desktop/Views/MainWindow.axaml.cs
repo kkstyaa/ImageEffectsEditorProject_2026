@@ -237,6 +237,49 @@ public partial class MainWindow : Window
         catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось сохранить изображение: {ex.Message}"; }
     }
 
+    private async Task SavePresetAsync()
+    {
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Сохранить пресет эффектов",
+            SuggestedFileName = "my-effects.json",
+            DefaultExtension = "json",
+            FileTypeChoices = new[] { new FilePickerFileType("JSON-пресет") { Patterns = new[] { "*.json" } } }
+        });
+        if (file is null) return;
+        try
+        {
+            await ViewModel.SavePresetToAsync(file.TryGetLocalPath() ?? file.Path.LocalPath);
+        }
+        catch (Exception ex)
+        {
+            ViewModel.StatusMessage = $"Не удалось сохранить пресет: {ex.Message}";
+        }
+    }
+
+    private async Task LoadPresetAsync()
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Выберите пресет эффектов",
+            AllowMultiple = false,
+            FileTypeFilter = new[] { new FilePickerFileType("JSON-пресеты") { Patterns = new[] { "*.json" } }, FilePickerFileTypes.All }
+        });
+        if (files.Count == 0) return;
+        try
+        {
+            await ViewModel.LoadPresetFromAsync(files[0].TryGetLocalPath() ?? files[0].Path.LocalPath);
+            ViewModel.StatusMessage = $"Пресет загружен. Эффектов: {ViewModel.Effects.Count}.";
+        }
+        catch (Exception ex)
+        {
+            ViewModel.StatusMessage = $"Не удалось загрузить пресет: {ex.Message}";
+        }
+    }
+
+    private async void SavePreset_Click(object? sender, RoutedEventArgs e) => await SavePresetAsync();
+    private async void LoadPreset_Click(object? sender, RoutedEventArgs e) => await LoadPresetAsync();
+
     private async void OpenImage_Click(object? sender, RoutedEventArgs e) => await OpenImageAsync();
     private async void SaveImage_Click(object? sender, RoutedEventArgs e) => await SaveImageAsync();
     private async void CopyImage_Click(object? sender, RoutedEventArgs e) => await CopyImageToClipboardAsync();
