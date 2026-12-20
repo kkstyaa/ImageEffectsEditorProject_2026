@@ -224,17 +224,33 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task SaveImageAsync()    {
+    private async Task SaveImageAsync()
+    {
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Экспорт изображения",
-            SuggestedFileName = "edited-image.png",
+            Title = "Экспорт изображения — выберите формат",
+            SuggestedFileName = "edited-image",
             DefaultExtension = "png",
-            FileTypeChoices = new[] { new FilePickerFileType("PNG") { Patterns = new[] { "*.png" } } }
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType("PNG — без потерь, поддерживает прозрачность") { Patterns = new[] { "*.png" } },
+                new FilePickerFileType("JPEG — компактный файл") { Patterns = new[] { "*.jpg", "*.jpeg" } },
+                new FilePickerFileType("BMP — без сжатия") { Patterns = new[] { "*.bmp" } }
+            }
         });
         if (file is null) return;
-        try { ViewModel.SaveImage(file.TryGetLocalPath() ?? file.Path.LocalPath); }
-        catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось сохранить изображение: {ex.Message}"; }
+
+        try
+        {
+            var path = file.TryGetLocalPath() ?? file.Path.LocalPath;
+            if (string.IsNullOrWhiteSpace(Path.GetExtension(path)))
+                path += ".png";
+            ViewModel.SaveImage(path);
+        }
+        catch (Exception ex)
+        {
+            ViewModel.StatusMessage = $"Не удалось экспортировать изображение: {ex.Message}";
+        }
     }
 
     private async Task SavePresetAsync()
