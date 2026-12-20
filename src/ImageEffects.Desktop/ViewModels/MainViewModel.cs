@@ -275,7 +275,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ZoomOut() => ZoomScale = Math.Max(MinZoomScale, Math.Round(ZoomScale - 0.25, 2));
 
-    // 100% means one image pixel per logical display pixel (1:1).
+    // ZoomScale is a multiplier over the fitted preview size.
     [RelayCommand]
     private void ResetZoom() { ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; }
 
@@ -581,11 +581,34 @@ public partial class MainViewModel : ViewModelBase
 
         try
         {
-            // Все вычислительно тяжёлые операции выполняются вне UI-потока.
-            var rendered = await Task.Run(() => showOriginal ? source.Clone() : _pipeline.Render(source));
+            // Снимок эффектов создаётся в UI-потоке. Фоновая задача больше
+            // не читает изменяемую пользователем цепочку эффектов.
+            var effectSnapshot = showOriginal
+                ? Array.Empty<IEffect>()
+                : _pipeline.Effects.Select(current =>
+                {
+                    var copy = EffectFactory.Create(current.Id);
+                    copy.IsEnabled = current.IsEnabled;
+                    foreach (var parameter in copy.Parameters)
+                    {
+                        var sourceParameter = current.Parameters.FirstOrDefault(p => p.Name == parameter.Name);
+                        if (sourceParameter is not null)
+                            parameter.Value = sourceParameter.Value;
+                    }
+                    return copy;
+                }).ToArray();
 
-            // Если за время обработки пользователь уже изменил настройки,
-            // устаревший результат не должен заменять более новый.
+            // Рендерим независимый снимок, чтобы изменение ползунка или списка
+            // эффектов не приводило к одновременному чтению и записи одних объектов.
+            var rendered = await Task.Run(() =>
+            {
+                var result = source.Clone();
+                foreach (var effect in effectSnapshot)
+                    effect.Apply(result);
+                return result;
+            });
+
+            // Не показываем результат, если пользователь уже запросил новый.
             if (requestId != Volatile.Read(ref _previewRequestId)) return;
 
             var nextBitmap = CreateBitmap(rendered);
