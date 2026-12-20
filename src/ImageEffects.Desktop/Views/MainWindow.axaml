@@ -82,7 +82,7 @@
                 </Grid>
                 <WrapPanel Grid.Row="1" Orientation="Horizontal">
                     <Button Content="Открыть изображение" Click="OpenImage_Click"/>
-                    <Button Content="Экспорт PNG" Click="SaveImage_Click"/>
+                    <Button Content="Экспортировать…" Click="SaveImage_Click"/>
                     <Button Content="Копировать результат" Click="CopyImage_Click"
                             ToolTip.Tip="Ctrl+Shift+C"/>
                     <Button Content="Сохранить параметры" Click="SaveSidecar_Click"/>
