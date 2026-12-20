@@ -556,7 +556,18 @@ public partial class MainViewModel : ViewModelBase
                 break;
 
             case ".bmp":
-                SaveBitmapFile(path, rendered);
+                // Classic BI_RGB BMP readers do not consistently interpret the
+                // fourth byte as alpha, so flatten transparency over white.
+                var bmpPixels = (byte[])rendered.Pixels.Clone();
+                for (var i = 0; i < bmpPixels.Length; i += 4)
+                {
+                    var alpha = bmpPixels[i + 3];
+                    bmpPixels[i] = (byte)((bmpPixels[i] * alpha + 255 * (255 - alpha)) / 255);
+                    bmpPixels[i + 1] = (byte)((bmpPixels[i + 1] * alpha + 255 * (255 - alpha)) / 255);
+                    bmpPixels[i + 2] = (byte)((bmpPixels[i + 2] * alpha + 255 * (255 - alpha)) / 255);
+                    bmpPixels[i + 3] = 255;
+                }
+                SaveBitmapFile(path, new RasterImage(rendered.Width, rendered.Height, bmpPixels));
                 break;
 
             default:
