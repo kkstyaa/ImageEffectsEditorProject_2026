@@ -86,8 +86,8 @@
                     <Button Content="Копировать результат" Click="CopyImage_Click"
                             ToolTip.Tip="Ctrl+Shift+C"/>
                     <Button Content="Сохранить параметры" Click="SaveSidecar_Click"/>
-                    <Button Content="Сохранить пресет" Command="{Binding SavePresetCommand}"/>
-                    <Button Content="Загрузить пресет" Command="{Binding LoadPresetCommand}"/>
+                    <Button Content="Сохранить пресет" Click="SavePreset_Click"/>
+                    <Button Content="Загрузить пресет" Click="LoadPreset_Click"/>
                     <Button Content="↶ Отменить" Command="{Binding UndoCommand}"
                             IsEnabled="{Binding CanUndo}" ToolTip.Tip="Ctrl+Z"/>
                     <Button Content="↷ Повторить" Command="{Binding RedoCommand}"
@@ -110,7 +110,7 @@
                     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
                         <ComboBox ItemsSource="{Binding AvailableEffects}"
                                   SelectedIndex="{Binding SelectedEffectIndex}"
-                                  MinHeight="38">
+                                  MinHeight="38" Height="38" VerticalAlignment="Center">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding DisplayName}"/>
@@ -118,7 +118,8 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <Button Grid.Column="1" Content="＋ Добавить"
-                                Command="{Binding AddEffectCommand}"/>
+                                Command="{Binding AddEffectCommand}" Height="38"
+                                VerticalAlignment="Center" Margin="0"/>
                     </Grid>
                     <Border Grid.Row="2" CornerRadius="8" Background="#182433"
                             BorderBrush="#35465B" BorderThickness="1" Padding="5">
@@ -198,13 +199,13 @@
 
             <!-- Parameter inspector -->
             <Border Grid.Column="2" Padding="15" CornerRadius="12"
-                    Background="#F4F6F9" BorderBrush="#D9E0E8" BorderThickness="1">
+                    Background="#202C3B" BorderBrush="#35465B" BorderThickness="1">
                 <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
                     <StackPanel Spacing="3">
                         <TextBlock Text="Настройки" FontSize="19" FontWeight="Bold"
-                                   Foreground="#202938"/>
+                                   Foreground="#F1F5F9"/>
                         <TextBlock Text="Параметры выбранного эффекта"
-                                   FontSize="12" Foreground="#68778A"/>
+                                   FontSize="12" Foreground="#A8B6C8"/>
                     </StackPanel>
                     <Border Grid.Row="1" Padding="10,9" CornerRadius="8"
                             Background="#182433" BorderBrush="#35465B" BorderThickness="1">
@@ -217,17 +218,18 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Margin="0,0,0,10" Padding="11"
-                                            CornerRadius="8" Background="#FFFFFF"
-                                            BorderBrush="#E0E5EC" BorderThickness="1">
+                                            CornerRadius="8" Background="#182433"
+                                            BorderBrush="#35465B" BorderThickness="1">
                                         <StackPanel Spacing="7">
                                             <Grid ColumnDefinitions="*,Auto">
                                                 <TextBlock Text="{Binding DisplayName}"
                                                            TextWrapping="Wrap"
                                                            FontWeight="SemiBold"/>
                                                 <Border Grid.Column="1" Padding="7,3"
-                                                        CornerRadius="5" Background="#334155">
+                                                        CornerRadius="5" Background="#3B506A">
                                                     <TextBlock Text="{Binding ValueLabel}"
-                                                               FontSize="12" FontWeight="SemiBold"/>
+                                                               FontSize="12" FontWeight="SemiBold"
+                                                               Foreground="#FFFFFF"/>
                                                 </Border>
                                             </Grid>
                                             <Slider Minimum="{Binding Minimum}"
