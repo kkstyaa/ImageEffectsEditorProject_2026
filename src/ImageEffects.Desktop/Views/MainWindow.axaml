@@ -3,89 +3,215 @@
         xmlns:vm="using:ImageEffects.Desktop.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1420" d:DesignHeight="800"
+        mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="860"
         x:Class="ImageEffects.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="Редактор эффектов растрового изображения"
-        Width="1420" Height="800" MinWidth="980" MinHeight="560">
+        Title="Image Effects Editor"
+        Width="1440" Height="860" MinWidth="1040" MinHeight="620">
 
     <Design.DataContext><vm:MainViewModel /></Design.DataContext>
 
-    <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="300,*,280" Margin="16">
-        <WrapPanel Grid.Row="0" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,0,0,14">
-            <TextBlock Text="Редактор эффектов" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
-            <Button Content="Открыть изображение" Click="OpenImage_Click" Margin="12,0,0,0"/>
-            <Button Content="Экспорт PNG" Click="SaveImage_Click"/>
-            <Button Content="Копировать изображение" Click="CopyImage_Click" ToolTip.Tip="Ctrl+Shift+C"/>
-            <Button Content="Сохранить параметры рядом" Click="SaveSidecar_Click"/>
-            <Button Content="Сохранить пресет" Command="{Binding SavePresetCommand}"/>
-            <Button Content="Загрузить пресет" Command="{Binding LoadPresetCommand}"/>
-            <Button Content="↶ Отменить" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="Ctrl+Z"/>
-            <Button Content="↷ Повторить" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="Ctrl+Y"/>
-        </WrapPanel>
+    <Window.Styles>
+        <Style Selector="Button">
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="MinHeight" Value="34"/>
+        </Style>
+        <Style Selector="Slider">
+            <Setter Property="MinHeight" Value="28"/>
+        </Style>
+    </Window.Styles>
 
-        <Border Grid.Row="1" Grid.Column="0" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#777777">
-            <Grid RowDefinitions="Auto,Auto,*,Auto">
-                <TextBlock Text="Цепочка эффектов" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10"/>
-                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,0,0,10">
-                    <ComboBox ItemsSource="{Binding AvailableEffects}" SelectedIndex="{Binding SelectedEffectIndex}">
-                        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate>
-                    </ComboBox>
-                    <Button Grid.Column="1" Content="Добавить" Command="{Binding AddEffectCommand}"/>
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14" Margin="18">
+        <!-- Header and grouped actions -->
+        <Border Grid.Row="0" Padding="18,14" CornerRadius="12"
+                Background="#202938" BorderBrush="#354255" BorderThickness="1">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="12">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="IMAGE EFFECTS" FontSize="21" FontWeight="Bold"
+                                   Foreground="#F4F7FB"/>
+                        <TextBlock Text="Редактор растровых изображений"
+                                   FontSize="12" Foreground="#B8C4D4"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="WORKSPACE"
+                               VerticalAlignment="Center" FontSize="11"
+                               FontWeight="SemiBold" Foreground="#9EACC0"/>
                 </Grid>
-                <ListBox Grid.Row="2" ItemsSource="{Binding Effects}" SelectedItem="{Binding SelectedEffect}">
-                    <ListBox.ItemTemplate><DataTemplate><CheckBox Content="{Binding DisplayName}" IsChecked="{Binding IsEnabled}" PointerPressed="EffectItem_PointerPressed"/></DataTemplate></ListBox.ItemTemplate>
-                </ListBox>
-                <Grid Grid.Row="3" ColumnDefinitions="*,*,*" ColumnSpacing="6" Margin="0,10,0,0">
-                    <Button Content="↑ Выше" Command="{Binding MoveUpCommand}"/>
-                    <Button Grid.Column="1" Content="↓ Ниже" Command="{Binding MoveDownCommand}"/>
-                    <Button Grid.Column="2" Content="Удалить" Command="{Binding RemoveEffectCommand}"/>
-                </Grid>
+                <WrapPanel Grid.Row="1" Orientation="Horizontal">
+                    <Button Content="Открыть изображение" Click="OpenImage_Click"/>
+                    <Button Content="Экспорт PNG" Click="SaveImage_Click"/>
+                    <Button Content="Копировать результат" Click="CopyImage_Click"
+                            ToolTip.Tip="Ctrl+Shift+C"/>
+                    <Button Content="Сохранить параметры" Click="SaveSidecar_Click"/>
+                    <Button Content="Сохранить пресет" Command="{Binding SavePresetCommand}"/>
+                    <Button Content="Загрузить пресет" Command="{Binding LoadPresetCommand}"/>
+                    <Button Content="↶ Отменить" Command="{Binding UndoCommand}"
+                            IsEnabled="{Binding CanUndo}" ToolTip.Tip="Ctrl+Z"/>
+                    <Button Content="↷ Повторить" Command="{Binding RedoCommand}"
+                            IsEnabled="{Binding CanRedo}" ToolTip.Tip="Ctrl+Y"/>
+                </WrapPanel>
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="14,0,14,0">
-            <TextBlock Text="{Binding ImageInfo}" FontSize="15" Margin="0,0,0,8"/>
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8" VerticalAlignment="Center">
-                <Button Content="−" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Уменьшить"/>
-                <TextBlock Text="{Binding ZoomLabel}" VerticalAlignment="Center" MinWidth="48" TextAlignment="Center"/>
-                <Slider Minimum="0.01" Maximum="16" Value="{Binding ZoomScale, Mode=TwoWay}" Width="150" VerticalAlignment="Center"/>
-                <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="Увеличить"/>
-                <Button Content="100%" Click="ResetZoom_Click" ToolTip.Tip="Масштаб 1:1 (один пиксель изображения на один экранный пиксель)"/>
-                <Button Content="Вписать в окно" Click="FitImage_Click" ToolTip.Tip="Уменьшить изображение, чтобы оно целиком поместилось в область просмотра"/>
-                <Button Content="{Binding OriginalPreviewButtonLabel}" Command="{Binding ToggleOriginalPreviewCommand}"/>
-            </StackPanel>
-            <Border x:Name="PreviewViewport" Grid.Row="2" Padding="8" CornerRadius="8" BorderThickness="1" BorderBrush="#777777" ClipToBounds="True" PointerPressed="PreviewViewport_PointerPressed" PointerMoved="PreviewViewport_PointerMoved" PointerReleased="PreviewViewport_PointerReleased">
-                <Image Source="{Binding PreviewImage}" Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                    <Image.RenderTransform>
-                        <TransformGroup><ScaleTransform ScaleX="{Binding ZoomScale}" ScaleY="{Binding ZoomScale}"/><TranslateTransform X="{Binding PanOffsetX}" Y="{Binding PanOffsetY}"/></TransformGroup>
-                    </Image.RenderTransform>
-                </Image>
+        <!-- Three-column editor workspace -->
+        <Grid Grid.Row="1" ColumnDefinitions="280,*,300" ColumnSpacing="14">
+            <Border Grid.Column="0" Padding="15" CornerRadius="12"
+                    Background="#F4F6F9" BorderBrush="#D9E0E8" BorderThickness="1">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Эффекты" FontSize="19" FontWeight="Bold"
+                                   Foreground="#202938"/>
+                        <TextBlock Text="Соберите цепочку обработки"
+                                   FontSize="12" Foreground="#68778A"/>
+                    </StackPanel>
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <ComboBox ItemsSource="{Binding AvailableEffects}"
+                                  SelectedIndex="{Binding SelectedEffectIndex}"
+                                  MinHeight="38">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DisplayName}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Grid.Column="1" Content="＋ Добавить"
+                                Command="{Binding AddEffectCommand}"/>
+                    </Grid>
+                    <Border Grid.Row="2" CornerRadius="8" Background="#FFFFFF"
+                            BorderBrush="#E0E5EC" BorderThickness="1" Padding="5">
+                        <ListBox ItemsSource="{Binding Effects}"
+                                 SelectedItem="{Binding SelectedEffect}"
+                                 Background="Transparent" BorderThickness="0">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding DisplayName}"
+                                              IsChecked="{Binding IsEnabled}"
+                                              Padding="7,8"
+                                              PointerPressed="EffectItem_PointerPressed"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                    <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="6">
+                        <Button Content="↑ Выше" Command="{Binding MoveUpCommand}"/>
+                        <Button Grid.Column="1" Content="↓ Ниже"
+                                Command="{Binding MoveDownCommand}"/>
+                        <Button Grid.ColumnSpan="2" Grid.Row="1" Content="Удалить эффект"
+                                Command="{Binding RemoveEffectCommand}"
+                                HorizontalAlignment="Stretch" Margin="3,7,3,0"/>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Preview canvas -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Предпросмотр" FontSize="19" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding ImageInfo}" FontSize="12"
+                                   Foreground="#758397"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{Binding OriginalPreviewButtonLabel}"
+                            Command="{Binding ToggleOriginalPreviewCommand}"
+                            VerticalAlignment="Center"/>
+                </Grid>
+                <Border Grid.Row="1" Padding="5" CornerRadius="9"
+                        Background="#F1F4F8" BorderBrush="#D9E0E8" BorderThickness="1">
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="−" Command="{Binding ZoomOutCommand}"
+                                ToolTip.Tip="Уменьшить"/>
+                        <TextBlock Text="{Binding ZoomLabel}" VerticalAlignment="Center"
+                                   MinWidth="52" TextAlignment="Center" FontWeight="SemiBold"/>
+                        <Slider Minimum="0.01" Maximum="16" Value="{Binding ZoomScale, Mode=TwoWay}"
+                                Width="135" VerticalAlignment="Center"/>
+                        <Button Content="+" Command="{Binding ZoomInCommand}"
+                                ToolTip.Tip="Увеличить"/>
+                        <Button Content="Сброс" Click="ResetZoom_Click"
+                                ToolTip.Tip="Вернуться к вписанному в область просмотра изображению"/>
+                        <Button Content="Вписать" Click="FitImage_Click"
+                                ToolTip.Tip="Показать изображение целиком"/>
+                    </WrapPanel>
+                </Border>
+                <Border x:Name="PreviewViewport" Grid.Row="2" Padding="10"
+                        CornerRadius="12" Background="#18212D"
+                        BorderBrush="#344154" BorderThickness="1"
+                        ClipToBounds="True"
+                        PointerPressed="PreviewViewport_PointerPressed"
+                        PointerMoved="PreviewViewport_PointerMoved"
+                        PointerReleased="PreviewViewport_PointerReleased">
+                    <Image Source="{Binding PreviewImage}" Stretch="Uniform"
+                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <Image.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform ScaleX="{Binding ZoomScale}"
+                                                ScaleY="{Binding ZoomScale}"/>
+                                <TranslateTransform X="{Binding PanOffsetX}"
+                                                    Y="{Binding PanOffsetY}"/>
+                            </TransformGroup>
+                        </Image.RenderTransform>
+                    </Image>
+                </Border>
+            </Grid>
+
+            <!-- Parameter inspector -->
+            <Border Grid.Column="2" Padding="15" CornerRadius="12"
+                    Background="#F4F6F9" BorderBrush="#D9E0E8" BorderThickness="1">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Настройки" FontSize="19" FontWeight="Bold"
+                                   Foreground="#202938"/>
+                        <TextBlock Text="Параметры выбранного эффекта"
+                                   FontSize="12" Foreground="#68778A"/>
+                    </StackPanel>
+                    <Border Grid.Row="1" Padding="10,9" CornerRadius="8"
+                            Background="#FFFFFF" BorderBrush="#E0E5EC" BorderThickness="1">
+                        <TextBlock Text="{Binding SelectedEffect.DisplayName}"
+                                   FontSize="14" FontWeight="SemiBold"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding SelectedEffectParameters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,10" Padding="11"
+                                            CornerRadius="8" Background="#FFFFFF"
+                                            BorderBrush="#E0E5EC" BorderThickness="1">
+                                        <StackPanel Spacing="7">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           TextWrapping="Wrap"
+                                                           FontWeight="SemiBold"/>
+                                                <Border Grid.Column="1" Padding="7,3"
+                                                        CornerRadius="5" Background="#EAF0F7">
+                                                    <TextBlock Text="{Binding ValueLabel}"
+                                                               FontSize="12" FontWeight="SemiBold"/>
+                                                </Border>
+                                            </Grid>
+                                            <Slider Minimum="{Binding Minimum}"
+                                                    Maximum="{Binding Maximum}"
+                                                    Value="{Binding Value, Mode=TwoWay}"
+                                                    PointerPressed="ParameterSlider_PointerPressed"
+                                                    PointerReleased="ParameterSlider_PointerReleased"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
             </Border>
         </Grid>
 
-        <Border Grid.Row="1" Grid.Column="2" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#777777">
-            <Grid RowDefinitions="Auto,Auto,*">
-                <TextBlock Text="Параметры эффекта" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                <TextBlock Grid.Row="1" Text="{Binding SelectedEffect.DisplayName}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12"/>
-                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding SelectedEffectParameters}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Spacing="5" Margin="0,0,0,14">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding ValueLabel}" Margin="8,0,0,0"/>
-                                    </Grid>
-                                    <Slider Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Value="{Binding Value, Mode=TwoWay}" PointerPressed="ParameterSlider_PointerPressed" PointerReleased="ParameterSlider_PointerReleased"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+        <!-- Status bar -->
+        <Border Grid.Row="2" Padding="12,9" CornerRadius="8"
+                Background="#EDF1F5" BorderBrush="#D9E0E8" BorderThickness="1">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <TextBlock Text="●" Foreground="#438B70" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding StatusMessage}"
+                           FontSize="12" Foreground="#465568"
+                           TextWrapping="Wrap" VerticalAlignment="Center"/>
             </Grid>
         </Border>
-
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="{Binding StatusMessage}" Margin="0,14,0,0" TextWrapping="Wrap"/>
     </Grid>
 </Window>
