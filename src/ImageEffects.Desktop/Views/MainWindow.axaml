@@ -11,16 +11,58 @@
 
     <Design.DataContext><vm:MainViewModel /></Design.DataContext>
 
-    <Window.Styles>
-        <Style Selector="Button">
-            <Setter Property="Margin" Value="3"/>
-            <Setter Property="Padding" Value="12,7"/>
-            <Setter Property="MinHeight" Value="34"/>
-        </Style>
-        <Style Selector="Slider">
-            <Setter Property="MinHeight" Value="28"/>
-        </Style>
-    </Window.Styles>
+    <Window RequestedThemeVariant="Dark" Background="#111827" Foreground="#E7EDF5">
+        <Window.Styles>
+            <Style Selector="TextBlock">
+                <Setter Property="Foreground" Value="#E7EDF5"/>
+            </Style>
+            <Style Selector="Button">
+                <Setter Property="Margin" Value="4"/>
+                <Setter Property="Padding" Value="13,8"/>
+                <Setter Property="MinHeight" Value="36"/>
+                <Setter Property="Background" Value="#334155"/>
+                <Setter Property="Foreground" Value="#F8FAFC"/>
+                <Setter Property="BorderBrush" Value="#475569"/>
+                <Setter Property="BorderThickness" Value="1"/>
+            </Style>
+            <Style Selector="Button:pointerover">
+                <Setter Property="Background" Value="#475569"/>
+                <Setter Property="BorderBrush" Value="#64748B"/>
+            </Style>
+            <Style Selector="Button:pressed">
+                <Setter Property="Background" Value="#1E293B"/>
+            </Style>
+            <Style Selector="Button:disabled">
+                <Setter Property="Opacity" Value="0.42"/>
+            </Style>
+            <Style Selector="ComboBox">
+                <Setter Property="Background" Value="#263447"/>
+                <Setter Property="Foreground" Value="#F1F5F9"/>
+                <Setter Property="BorderBrush" Value="#475569"/>
+                <Setter Property="MinHeight" Value="38"/>
+            </Style>
+            <Style Selector="ListBox">
+                <Setter Property="Background" Value="#182433"/>
+                <Setter Property="Foreground" Value="#E7EDF5"/>
+            </Style>
+            <Style Selector="ListBoxItem">
+                <Setter Property="Foreground" Value="#E7EDF5"/>
+                <Setter Property="Padding" Value="8,7"/>
+            </Style>
+            <Style Selector="ListBoxItem:pointerover">
+                <Setter Property="Background" Value="#2D4056"/>
+            </Style>
+            <Style Selector="ListBoxItem:selected">
+                <Setter Property="Background" Value="#334E70"/>
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+            </Style>
+            <Style Selector="CheckBox">
+                <Setter Property="Foreground" Value="#E7EDF5"/>
+            </Style>
+            <Style Selector="Slider">
+                <Setter Property="MinHeight" Value="30"/>
+            </Style>
+        </Window.Styles>
 
     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14" Margin="18">
         <!-- Header and grouped actions -->
@@ -57,13 +99,13 @@
         <!-- Three-column editor workspace -->
         <Grid Grid.Row="1" ColumnDefinitions="280,*,300" ColumnSpacing="14">
             <Border Grid.Column="0" Padding="15" CornerRadius="12"
-                    Background="#F4F6F9" BorderBrush="#D9E0E8" BorderThickness="1">
+                    Background="#202C3B" BorderBrush="#35465B" BorderThickness="1">
                 <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
                     <StackPanel Spacing="3">
                         <TextBlock Text="Эффекты" FontSize="19" FontWeight="Bold"
-                                   Foreground="#202938"/>
+                                   Foreground="#F1F5F9"/>
                         <TextBlock Text="Соберите цепочку обработки"
-                                   FontSize="12" Foreground="#68778A"/>
+                                   FontSize="12" Foreground="#A8B6C8"/>
                     </StackPanel>
                     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
                         <ComboBox ItemsSource="{Binding AvailableEffects}"
@@ -78,8 +120,8 @@
                         <Button Grid.Column="1" Content="＋ Добавить"
                                 Command="{Binding AddEffectCommand}"/>
                     </Grid>
-                    <Border Grid.Row="2" CornerRadius="8" Background="#FFFFFF"
-                            BorderBrush="#E0E5EC" BorderThickness="1" Padding="5">
+                    <Border Grid.Row="2" CornerRadius="8" Background="#182433"
+                            BorderBrush="#35465B" BorderThickness="1" Padding="5">
                         <ListBox ItemsSource="{Binding Effects}"
                                  SelectedItem="{Binding SelectedEffect}"
                                  Background="Transparent" BorderThickness="0">
@@ -110,14 +152,14 @@
                     <StackPanel Spacing="2">
                         <TextBlock Text="Предпросмотр" FontSize="19" FontWeight="Bold"/>
                         <TextBlock Text="{Binding ImageInfo}" FontSize="12"
-                                   Foreground="#758397"/>
+                                   Foreground="#A8B6C8"/>
                     </StackPanel>
                     <Button Grid.Column="1" Content="{Binding OriginalPreviewButtonLabel}"
                             Command="{Binding ToggleOriginalPreviewCommand}"
                             VerticalAlignment="Center"/>
                 </Grid>
                 <Border Grid.Row="1" Padding="5" CornerRadius="9"
-                        Background="#F1F4F8" BorderBrush="#D9E0E8" BorderThickness="1">
+                        Background="#263447" BorderBrush="#3B4D63" BorderThickness="1">
                     <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="−" Command="{Binding ZoomOutCommand}"
                                 ToolTip.Tip="Уменьшить"/>
@@ -165,7 +207,7 @@
                                    FontSize="12" Foreground="#68778A"/>
                     </StackPanel>
                     <Border Grid.Row="1" Padding="10,9" CornerRadius="8"
-                            Background="#FFFFFF" BorderBrush="#E0E5EC" BorderThickness="1">
+                            Background="#182433" BorderBrush="#35465B" BorderThickness="1">
                         <TextBlock Text="{Binding SelectedEffect.DisplayName}"
                                    FontSize="14" FontWeight="SemiBold"
                                    TextWrapping="Wrap"/>
@@ -183,7 +225,7 @@
                                                            TextWrapping="Wrap"
                                                            FontWeight="SemiBold"/>
                                                 <Border Grid.Column="1" Padding="7,3"
-                                                        CornerRadius="5" Background="#EAF0F7">
+                                                        CornerRadius="5" Background="#334155">
                                                     <TextBlock Text="{Binding ValueLabel}"
                                                                FontSize="12" FontWeight="SemiBold"/>
                                                 </Border>
@@ -205,11 +247,11 @@
 
         <!-- Status bar -->
         <Border Grid.Row="2" Padding="12,9" CornerRadius="8"
-                Background="#EDF1F5" BorderBrush="#D9E0E8" BorderThickness="1">
+                Background="#202C3B" BorderBrush="#35465B" BorderThickness="1">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                 <TextBlock Text="●" Foreground="#438B70" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding StatusMessage}"
-                           FontSize="12" Foreground="#465568"
+                           FontSize="12" Foreground="#CBD5E1"
                            TextWrapping="Wrap" VerticalAlignment="Center"/>
             </Grid>
         </Border>
