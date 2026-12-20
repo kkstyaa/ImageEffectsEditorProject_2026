@@ -539,7 +539,7 @@ public partial class MainViewModel : ViewModelBase
         StatusMessage = $"Параметры сохранены: {sidecar}";
     }
 
-    private async Task LoadPresetFromAsync(string path)
+    public async Task LoadPresetFromAsync(string path)
     {
         var loaded = await _presetService.LoadAsync(path);
         _pipeline.Clear();
@@ -673,16 +673,9 @@ public partial class MainViewModel : ViewModelBase
         _historyBaseline = CaptureHistoryState(); OnPropertyChanged(nameof(CanUndo)); OnPropertyChanged(nameof(CanRedo)); RenderPreview();
     }
 
-    [RelayCommand] private async Task SavePresetAsync()
+    public async Task SavePresetToAsync(string path)
     {
-        try { await _presetService.SaveAsync(PresetPath, _pipeline.Effects); StatusMessage = $"Пресет сохранён: {PresetPath}"; }
-        catch (Exception ex) { StatusMessage = $"Ошибка сохранения: {ex.Message}"; }
-    }
-
-    [RelayCommand] private async Task LoadPresetAsync()
-    {
-        try { await LoadPresetFromAsync(PresetPath); StatusMessage = $"Загружено эффектов: {Effects.Count}."; }
-        catch (FileNotFoundException) { StatusMessage = "Файл пресета ещё не создан. Сначала сохраните пресет."; }
-        catch (Exception ex) { StatusMessage = $"Ошибка загрузки: {ex.Message}"; }
+        await _presetService.SaveAsync(path, _pipeline.Effects);
+        StatusMessage = $"Пресет сохранён: {path}";
     }
 }
