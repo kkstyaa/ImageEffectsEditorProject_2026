@@ -7,12 +7,12 @@
         x:Class="ImageEffects.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Image Effects Editor"
-        Width="1440" Height="860" MinWidth="1040" MinHeight="620">
+        Width="1440" Height="860" MinWidth="1040" MinHeight="620"
+        RequestedThemeVariant="Dark" Background="#111827" Foreground="#E7EDF5">
 
     <Design.DataContext><vm:MainViewModel /></Design.DataContext>
 
-    <Window RequestedThemeVariant="Dark" Background="#111827" Foreground="#E7EDF5">
-        <Window.Styles>
+    <Window.Styles>
             <Style Selector="TextBlock">
                 <Setter Property="Foreground" Value="#E7EDF5"/>
             </Style>
