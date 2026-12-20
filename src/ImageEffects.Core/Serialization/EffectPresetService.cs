@@ -32,16 +32,30 @@ public sealed class EffectPresetService
             ?? throw new InvalidDataException("Файл пресета пуст или содержит некорректные данные.");
         if (preset.Version != 1)
             throw new InvalidDataException($"Неподдерживаемая версия пресета: {preset.Version}.");
+        if (preset.Effects is null)
+            throw new InvalidDataException("В пресете отсутствует список эффектов.");
 
         var result = new List<IEffect>();
         foreach (var item in preset.Effects)
         {
+            if (item is null)
+                throw new InvalidDataException("Пресет содержит пустую запись эффекта.");
+            if (string.IsNullOrWhiteSpace(item.Id))
+                throw new InvalidDataException("У одного из эффектов не указан идентификатор.");
+            if (item.Parameters is null)
+                throw new InvalidDataException($"У эффекта «{item.Id}» отсутствует словарь параметров.");
             if (!EffectFactory.TryCreate(item.Id, out var effect) || effect is null)
                 throw new InvalidDataException($"Неизвестный тип эффекта: {item.Id}.");
+
             effect.IsEnabled = item.IsEnabled;
             foreach (var parameter in effect.Parameters)
-                if (item.Parameters.TryGetValue(parameter.Name, out var value))
-                    parameter.Value = value;
+            {
+                if (!item.Parameters.TryGetValue(parameter.Name, out var value))
+                    continue;
+                if (!double.IsFinite(value))
+                    throw new InvalidDataException($"Параметр «{parameter.DisplayName}» эффекта «{item.Id}» содержит недопустимое число.");
+                parameter.Value = value;
+            }
             result.Add(effect);
         }
         return result;
