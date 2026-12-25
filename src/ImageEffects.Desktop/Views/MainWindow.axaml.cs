@@ -211,7 +211,7 @@ public partial class MainWindow : Window
 
     private void PreviewViewport_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (ViewModel.ZoomScale <= 1.0 || !e.GetCurrentPoint(PreviewViewport).Properties.IsLeftButtonPressed) return;
+        if (!e.GetCurrentPoint(PreviewViewport).Properties.IsLeftButtonPressed) return;
         _isPanning = true;
         _lastPanPoint = e.GetPosition(PreviewViewport);
         e.Pointer.Capture(PreviewViewport);
