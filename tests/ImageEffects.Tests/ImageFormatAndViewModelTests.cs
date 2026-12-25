@@ -81,6 +81,21 @@ public class MainViewModelInteractionTests
     }
 
     [Fact]
+    public void AddEffectCommand_DoesNotAddTheSameEffectTwice()
+    {
+        var viewModel = new MainViewModel();
+
+        viewModel.AddEffectCommand.Execute(null);
+        var firstEntry = Assert.Single(viewModel.Effects);
+
+        viewModel.AddEffectCommand.Execute(null);
+
+        Assert.Single(viewModel.Effects);
+        Assert.Same(firstEntry, viewModel.SelectedEffect);
+        Assert.Contains("уже добавлен", viewModel.StatusMessage, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void ZoomCommands_RespectDefaultAndResetState()
     {
         var viewModel = new MainViewModel();
