@@ -1,7 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\ImageEffects.Core\ImageEffects.Core.csproj" />
+    <PackageReference Include="Sdcb.SimdCodecs" Version="2.1.0" />
   </ItemGroup>
 
   <PropertyGroup>
