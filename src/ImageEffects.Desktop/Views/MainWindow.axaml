@@ -11,33 +11,33 @@
         RequestedThemeVariant="Dark" Background="{DynamicResource ThemeColor0}" Foreground="{DynamicResource ThemeColor1}">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="ThemeColor0" Color="{DynamicResource ThemeColor0}"/>
-        <SolidColorBrush x:Key="ThemeColor1" Color="{DynamicResource ThemeColor1}"/>
-        <SolidColorBrush x:Key="ThemeColor2" Color="{DynamicResource ThemeColor2}"/>
-        <SolidColorBrush x:Key="ThemeColor3" Color="{DynamicResource ThemeColor3}"/>
-        <SolidColorBrush x:Key="ThemeColor4" Color="{DynamicResource ThemeColor4}"/>
-        <SolidColorBrush x:Key="ThemeColor5" Color="{DynamicResource ThemeColor5}"/>
-        <SolidColorBrush x:Key="ThemeColor6" Color="{DynamicResource ThemeColor6}"/>
-        <SolidColorBrush x:Key="ThemeColor7" Color="{DynamicResource ThemeColor7}"/>
-        <SolidColorBrush x:Key="ThemeColor8" Color="{DynamicResource ThemeColor8}"/>
-        <SolidColorBrush x:Key="ThemeColor9" Color="{DynamicResource ThemeColor9}"/>
-        <SolidColorBrush x:Key="ThemeColor10" Color="{DynamicResource ThemeColor10}"/>
-        <SolidColorBrush x:Key="ThemeColor11" Color="{DynamicResource ThemeColor11}"/>
-        <SolidColorBrush x:Key="ThemeColor12" Color="{DynamicResource ThemeColor12}"/>
-        <SolidColorBrush x:Key="ThemeColor13" Color="{DynamicResource ThemeColor13}"/>
-        <SolidColorBrush x:Key="ThemeColor14" Color="{DynamicResource ThemeColor14}"/>
-        <SolidColorBrush x:Key="ThemeColor15" Color="{DynamicResource ThemeColor15}"/>
-        <SolidColorBrush x:Key="ThemeColor16" Color="{DynamicResource ThemeColor16}"/>
-        <SolidColorBrush x:Key="ThemeColor17" Color="{DynamicResource ThemeColor17}"/>
-        <SolidColorBrush x:Key="ThemeColor18" Color="{DynamicResource ThemeColor18}"/>
-        <SolidColorBrush x:Key="ThemeColor19" Color="{DynamicResource ThemeColor19}"/>
-        <SolidColorBrush x:Key="ThemeColor20" Color="{DynamicResource ThemeColor20}"/>
-        <SolidColorBrush x:Key="ThemeColor21" Color="{DynamicResource ThemeColor21}"/>
-        <SolidColorBrush x:Key="ThemeColor22" Color="{DynamicResource ThemeColor22}"/>
-        <SolidColorBrush x:Key="ThemeColor23" Color="{DynamicResource ThemeColor23}"/>
-        <SolidColorBrush x:Key="ThemeColor24" Color="{DynamicResource ThemeColor24}"/>
-        <SolidColorBrush x:Key="ThemeColor25" Color="{DynamicResource ThemeColor25}"/>
-        <SolidColorBrush x:Key="ThemeColor26" Color="{DynamicResource ThemeColor26}"/>
+        <SolidColorBrush x:Key="ThemeColor0" Color="#111827"/>
+        <SolidColorBrush x:Key="ThemeColor1" Color="#E7EDF5"/>
+        <SolidColorBrush x:Key="ThemeColor2" Color="#334155"/>
+        <SolidColorBrush x:Key="ThemeColor3" Color="#F8FAFC"/>
+        <SolidColorBrush x:Key="ThemeColor4" Color="#475569"/>
+        <SolidColorBrush x:Key="ThemeColor5" Color="#64748B"/>
+        <SolidColorBrush x:Key="ThemeColor6" Color="#1E293B"/>
+        <SolidColorBrush x:Key="ThemeColor7" Color="#263447"/>
+        <SolidColorBrush x:Key="ThemeColor8" Color="#F1F5F9"/>
+        <SolidColorBrush x:Key="ThemeColor9" Color="#182433"/>
+        <SolidColorBrush x:Key="ThemeColor10" Color="#2D4056"/>
+        <SolidColorBrush x:Key="ThemeColor11" Color="#334E70"/>
+        <SolidColorBrush x:Key="ThemeColor12" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ThemeColor13" Color="#202938"/>
+        <SolidColorBrush x:Key="ThemeColor14" Color="#354255"/>
+        <SolidColorBrush x:Key="ThemeColor15" Color="#F4F7FB"/>
+        <SolidColorBrush x:Key="ThemeColor16" Color="#B8C4D4"/>
+        <SolidColorBrush x:Key="ThemeColor17" Color="#9EACC0"/>
+        <SolidColorBrush x:Key="ThemeColor18" Color="#202C3B"/>
+        <SolidColorBrush x:Key="ThemeColor19" Color="#35465B"/>
+        <SolidColorBrush x:Key="ThemeColor20" Color="#A8B6C8"/>
+        <SolidColorBrush x:Key="ThemeColor21" Color="#3B4D63"/>
+        <SolidColorBrush x:Key="ThemeColor22" Color="#18212D"/>
+        <SolidColorBrush x:Key="ThemeColor23" Color="#344154"/>
+        <SolidColorBrush x:Key="ThemeColor24" Color="#3B506A"/>
+        <SolidColorBrush x:Key="ThemeColor25" Color="#438B70"/>
+        <SolidColorBrush x:Key="ThemeColor26" Color="#CBD5E1"/>
     </Window.Resources>
 
     <Design.DataContext><vm:MainViewModel /></Design.DataContext>
