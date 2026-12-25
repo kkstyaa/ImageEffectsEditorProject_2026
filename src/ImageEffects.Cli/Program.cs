@@ -118,6 +118,11 @@ static void WriteImage(string path, RasterImage image)
             WriteBmp(path, FlattenAlphaOnWhite(image), image.Width, image.Height);
             break;
 
+        case ".heif":
+        case ".heic":
+            throw new NotSupportedException(
+                "Экспорт HEIF/HEIC пока не поддерживается: используемый Sdcb.SimdCodecs.Heif предоставляет декодер, но не кодировщик. Сохраните результат в PNG, JPEG или BMP.");
+
         default:
             throw new NotSupportedException(
                 $"Формат «{extension}» не поддерживается для экспорта. Выберите PNG, JPEG или BMP.");
