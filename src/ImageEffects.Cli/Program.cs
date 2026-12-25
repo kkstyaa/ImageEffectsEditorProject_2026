@@ -5,6 +5,7 @@ using ImageEffects.Core.Serialization;
 using Sdcb.SimdCodecs;
 using Sdcb.SimdCodecs.Abstractions;
 using Sdcb.SimdCodecs.Jpeg;
+using RasterImage = ImageEffects.Core.RasterImage;
 
 if (args.Length == 0 || args[0] is "help" or "--help" or "-h")
 {
