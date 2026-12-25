@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ImageEffects.Core\ImageEffects.Core.csproj" />
     <PackageReference Include="Sdcb.SimdCodecs" Version="2.1.0" />
+    <PackageReference Include="Sdcb.SimdCodecs.Heif" Version="2.1.0" />
   </ItemGroup>
 
   <PropertyGroup>
