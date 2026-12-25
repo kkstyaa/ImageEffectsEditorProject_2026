@@ -305,7 +305,6 @@ public partial class MainViewModel : ViewModelBase
     {
         public string? LastImagePath { get; set; }
         public double ZoomScale { get; set; } = 1.0;
-        public string? PresetPath { get; set; }
     }
 
     public async Task RestoreApplicationStateAsync()
@@ -321,9 +320,9 @@ public partial class MainViewModel : ViewModelBase
                 return;
             }
 
+            // OpenImageAsync restores only this image's own sidecar settings.
+            // Session-wide effect state must not overwrite those settings.
             await OpenImageAsync(state.LastImagePath);
-            if (!string.IsNullOrWhiteSpace(state.PresetPath) && File.Exists(state.PresetPath))
-                await LoadPresetFromAsync(state.PresetPath);
             ZoomScale = Math.Clamp(state.ZoomScale, MinZoomScale, MaxZoomScale);
             StatusMessage = "Предыдущая работа восстановлена.";
         }
@@ -340,12 +339,8 @@ public partial class MainViewModel : ViewModelBase
             var state = new ApplicationState
             {
                 LastImagePath = _sourcePath,
-                ZoomScale = ZoomScale,
-                PresetPath = Path.Combine(Path.GetDirectoryName(ApplicationStatePath)!, "session-preset.json")
+                ZoomScale = ZoomScale
             };
-
-            if (_sourceImage is not null)
-                await _presetService.SaveAsync(state.PresetPath, _pipeline.Effects);
 
             var json = JsonSerializer.Serialize(state, new JsonSerializerOptions { WriteIndented = true });
             await File.WriteAllTextAsync(ApplicationStatePath, json);
@@ -353,16 +348,6 @@ public partial class MainViewModel : ViewModelBase
         catch (Exception ex)
         {
             StatusMessage = $"Не удалось сохранить состояние приложения: {ex.Message}";
-        }
-    }
-
-    private string PresetPath
-    {
-        get
-        {
-            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ImageEffectsEditor");
-            Directory.CreateDirectory(folder);
-            return Path.Combine(folder, "default-preset.json");
         }
     }
 
@@ -385,8 +370,29 @@ public partial class MainViewModel : ViewModelBase
             _sourcePath = path;
             ImageInfo = $"{Path.GetFileName(path)} — {loadedImage.Width} × {loadedImage.Height}";
 
-            RenderPreview();
-            StatusMessage = $"Открыто изображение: {Path.GetFileName(path)}";
+            // Effects belong to the image currently being edited. Never carry the
+            // previous image's chain into a newly opened image.
+            ClearEffects();
+            var sidecarPath = GetSidecarPath(path);
+            if (File.Exists(sidecarPath))
+            {
+                try
+                {
+                    await LoadPresetFromAsync(sidecarPath);
+                    StatusMessage = $"Открыто изображение. Загружены параметры: {Path.GetFileName(sidecarPath)}.";
+                }
+                catch (Exception ex)
+                {
+                    ClearEffects();
+                    RenderPreview();
+                    StatusMessage = $"Изображение открыто без эффектов: не удалось загрузить параметры ({ex.Message}).";
+                }
+            }
+            else
+            {
+                RenderPreview();
+                StatusMessage = $"Открыто изображение без сохранённых эффектов: {Path.GetFileName(path)}";
+            }
         }
         catch (Exception ex)
         {
@@ -592,6 +598,35 @@ public partial class MainViewModel : ViewModelBase
         writer.Write(image.Pixels);
     }
 
+
+    private static string GetSidecarPath(string imagePath)
+        => Path.Combine(
+            Path.GetDirectoryName(imagePath)!,
+            Path.GetFileNameWithoutExtension(imagePath) + ".json");
+
+    private void ClearEffects()
+    {
+        _pipeline.Clear();
+        Effects.Clear();
+        SelectedEffect = null;
+        _parameterEditStartState = null;
+        _isParameterEditInProgress = false;
+        _undoHistory.Clear();
+        _redoHistory.Clear();
+        _historyBaseline = CaptureHistoryState();
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+    }
+
+    public async Task SaveSidecarAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_sourcePath))
+            throw new InvalidOperationException("Сначала откройте изображение.");
+
+        var sidecarPath = GetSidecarPath(_sourcePath);
+        await _presetService.SaveAsync(sidecarPath, _pipeline.Effects);
+        StatusMessage = $"Параметры изображения сохранены: {sidecarPath}";
+    }
 
     public async Task LoadPresetFromAsync(string path)
     {
