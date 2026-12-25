@@ -25,4 +25,10 @@
     <ProjectReference Include="..\..\src\ImageEffects.Desktop\ImageEffects.Desktop.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="TestData/**/*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
