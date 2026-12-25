@@ -385,25 +385,8 @@ public partial class MainViewModel : ViewModelBase
             _sourcePath = path;
             ImageInfo = $"{Path.GetFileName(path)} — {loadedImage.Width} × {loadedImage.Height}";
 
-            var sidecar = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".json");
-            if (File.Exists(sidecar))
-            {
-                try
-                {
-                    await LoadPresetFromAsync(sidecar);
-                    StatusMessage = $"Изображение открыто. Загружен пресет {Path.GetFileName(sidecar)}.";
-                }
-                catch (Exception ex)
-                {
-                    RenderPreview();
-                    StatusMessage = $"Изображение открыто, но пресет не загрузился: {ex.Message}";
-                }
-            }
-            else
-            {
-                RenderPreview();
-                StatusMessage = $"Открыто изображение: {Path.GetFileName(path)}";
-            }
+            RenderPreview();
+            StatusMessage = $"Открыто изображение: {Path.GetFileName(path)}";
         }
         catch (Exception ex)
         {
@@ -609,13 +592,6 @@ public partial class MainViewModel : ViewModelBase
         writer.Write(image.Pixels);
     }
 
-    public async Task SaveSidecarAsync()
-    {
-        if (_sourcePath is null) throw new InvalidOperationException("Сначала откройте изображение.");
-        var sidecar = Path.Combine(Path.GetDirectoryName(_sourcePath)!, Path.GetFileNameWithoutExtension(_sourcePath) + ".json");
-        await _presetService.SaveAsync(sidecar, _pipeline.Effects);
-        StatusMessage = $"Параметры сохранены: {sidecar}";
-    }
 
     public async Task LoadPresetFromAsync(string path)
     {
