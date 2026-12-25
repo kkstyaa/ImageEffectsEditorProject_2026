@@ -85,6 +85,8 @@
                     <Button Content="Экспортировать…" Click="SaveImage_Click"/>
                     <Button Content="Копировать результат" Click="CopyImage_Click"
                             ToolTip.Tip="Ctrl+Shift+C"/>
+                    <Button Content="Сохранить параметры" Click="SaveSidecar_Click"
+                            ToolTip.Tip="Сохранить эффекты рядом с текущим изображением"/>
                     <Button Content="Сохранить пресет" Click="SavePreset_Click"/>
                     <Button Content="Загрузить пресет" Click="LoadPreset_Click"/>
                     <Button Content="↶ Отменить" Command="{Binding UndoCommand}"
