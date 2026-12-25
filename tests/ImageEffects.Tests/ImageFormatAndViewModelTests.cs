@@ -26,6 +26,27 @@ public class ImageFormatTests
         Assert.Equal(Pixels, decoded.Pixels.ToArray());
     }
 
+    [Theory]
+    [InlineData("t.tif")]
+    [InlineData("h.heif")]
+    public void ExtendedFormats_DecodeFixture_PreservesValidImageDimensions(string fileName)
+    {
+        // Constructing the view model runs its static codec registration, including HEIF.
+        _ = new MainViewModel();
+
+        var path = Path.Combine(AppContext.BaseDirectory, "TestData", fileName);
+        Assert.True(File.Exists(path), $"Missing test fixture: {path}");
+
+        using var decoded = ImageCodecs.Decode(
+            File.ReadAllBytes(path),
+            PixelFormat.Bgra32,
+            new DecodeOptions { ApplyOrientation = true });
+
+        Assert.True(decoded.Width > 0);
+        Assert.True(decoded.Height > 0);
+        Assert.Equal(checked(decoded.Width * decoded.Height * 4), decoded.Pixels.Length);
+    }
+
     [Fact]
     public void Jpeg_EncodeDecode_PreservesDimensionsAndApproximateColors()
     {
