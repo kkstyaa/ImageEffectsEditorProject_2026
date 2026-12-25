@@ -8,56 +8,86 @@
         x:DataType="vm:MainViewModel"
         Title="Image Effects Editor"
         Width="1440" Height="860" MinWidth="1040" MinHeight="620"
-        RequestedThemeVariant="Dark" Background="#111827" Foreground="#E7EDF5">
+        RequestedThemeVariant="Dark" Background="{DynamicResource ThemeColor0}" Foreground="{DynamicResource ThemeColor1}">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="ThemeColor0" Color="{DynamicResource ThemeColor0}"/>
+        <SolidColorBrush x:Key="ThemeColor1" Color="{DynamicResource ThemeColor1}"/>
+        <SolidColorBrush x:Key="ThemeColor2" Color="{DynamicResource ThemeColor2}"/>
+        <SolidColorBrush x:Key="ThemeColor3" Color="{DynamicResource ThemeColor3}"/>
+        <SolidColorBrush x:Key="ThemeColor4" Color="{DynamicResource ThemeColor4}"/>
+        <SolidColorBrush x:Key="ThemeColor5" Color="{DynamicResource ThemeColor5}"/>
+        <SolidColorBrush x:Key="ThemeColor6" Color="{DynamicResource ThemeColor6}"/>
+        <SolidColorBrush x:Key="ThemeColor7" Color="{DynamicResource ThemeColor7}"/>
+        <SolidColorBrush x:Key="ThemeColor8" Color="{DynamicResource ThemeColor8}"/>
+        <SolidColorBrush x:Key="ThemeColor9" Color="{DynamicResource ThemeColor9}"/>
+        <SolidColorBrush x:Key="ThemeColor10" Color="{DynamicResource ThemeColor10}"/>
+        <SolidColorBrush x:Key="ThemeColor11" Color="{DynamicResource ThemeColor11}"/>
+        <SolidColorBrush x:Key="ThemeColor12" Color="{DynamicResource ThemeColor12}"/>
+        <SolidColorBrush x:Key="ThemeColor13" Color="{DynamicResource ThemeColor13}"/>
+        <SolidColorBrush x:Key="ThemeColor14" Color="{DynamicResource ThemeColor14}"/>
+        <SolidColorBrush x:Key="ThemeColor15" Color="{DynamicResource ThemeColor15}"/>
+        <SolidColorBrush x:Key="ThemeColor16" Color="{DynamicResource ThemeColor16}"/>
+        <SolidColorBrush x:Key="ThemeColor17" Color="{DynamicResource ThemeColor17}"/>
+        <SolidColorBrush x:Key="ThemeColor18" Color="{DynamicResource ThemeColor18}"/>
+        <SolidColorBrush x:Key="ThemeColor19" Color="{DynamicResource ThemeColor19}"/>
+        <SolidColorBrush x:Key="ThemeColor20" Color="{DynamicResource ThemeColor20}"/>
+        <SolidColorBrush x:Key="ThemeColor21" Color="{DynamicResource ThemeColor21}"/>
+        <SolidColorBrush x:Key="ThemeColor22" Color="{DynamicResource ThemeColor22}"/>
+        <SolidColorBrush x:Key="ThemeColor23" Color="{DynamicResource ThemeColor23}"/>
+        <SolidColorBrush x:Key="ThemeColor24" Color="{DynamicResource ThemeColor24}"/>
+        <SolidColorBrush x:Key="ThemeColor25" Color="{DynamicResource ThemeColor25}"/>
+        <SolidColorBrush x:Key="ThemeColor26" Color="{DynamicResource ThemeColor26}"/>
+    </Window.Resources>
 
     <Design.DataContext><vm:MainViewModel /></Design.DataContext>
 
     <Window.Styles>
             <Style Selector="TextBlock">
-                <Setter Property="Foreground" Value="#E7EDF5"/>
+                <Setter Property="Foreground" Value="{DynamicResource ThemeColor1}"/>
             </Style>
             <Style Selector="Button">
                 <Setter Property="Margin" Value="4"/>
                 <Setter Property="Padding" Value="13,8"/>
                 <Setter Property="MinHeight" Value="36"/>
-                <Setter Property="Background" Value="#334155"/>
-                <Setter Property="Foreground" Value="#F8FAFC"/>
-                <Setter Property="BorderBrush" Value="#475569"/>
+                <Setter Property="Background" Value="{DynamicResource ThemeColor2}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ThemeColor3}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ThemeColor4}"/>
                 <Setter Property="BorderThickness" Value="1"/>
             </Style>
             <Style Selector="Button:pointerover">
-                <Setter Property="Background" Value="#475569"/>
-                <Setter Property="BorderBrush" Value="#64748B"/>
+                <Setter Property="Background" Value="{DynamicResource ThemeColor4}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ThemeColor5}"/>
             </Style>
             <Style Selector="Button:pressed">
-                <Setter Property="Background" Value="#1E293B"/>
+                <Setter Property="Background" Value="{DynamicResource ThemeColor6}"/>
             </Style>
             <Style Selector="Button:disabled">
                 <Setter Property="Opacity" Value="0.42"/>
             </Style>
             <Style Selector="ComboBox">
-                <Setter Property="Background" Value="#263447"/>
-                <Setter Property="Foreground" Value="#F1F5F9"/>
-                <Setter Property="BorderBrush" Value="#475569"/>
+                <Setter Property="Background" Value="{DynamicResource ThemeColor7}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ThemeColor8}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ThemeColor4}"/>
                 <Setter Property="MinHeight" Value="38"/>
             </Style>
             <Style Selector="ListBox">
-                <Setter Property="Background" Value="#182433"/>
-                <Setter Property="Foreground" Value="#E7EDF5"/>
+                <Setter Property="Background" Value="{DynamicResource ThemeColor9}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ThemeColor1}"/>
             </Style>
             <Style Selector="ListBoxItem">
-                <Setter Property="Foreground" Value="#E7EDF5"/>
+                <Setter Property="Foreground" Value="{DynamicResource ThemeColor1}"/>
                 <Setter Property="Padding" Value="8,7"/>
             </Style>
             <Style Selector="ListBoxItem:pointerover">
-                <Setter Property="Background" Value="#2D4056"/>
+                <Setter Property="Background" Value="{DynamicResource ThemeColor10}"/>
             </Style>
             <Style Selector="ListBoxItem:selected">
-                <Setter Property="Background" Value="#334E70"/>
-                <Setter Property="Foreground" Value="#FFFFFF"/>
+                <Setter Property="Background" Value="{DynamicResource ThemeColor11}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ThemeColor12}"/>
             </Style>
             <Style Selector="CheckBox">
-                <Setter Property="Foreground" Value="#E7EDF5"/>
+                <Setter Property="Foreground" Value="{DynamicResource ThemeColor1}"/>
             </Style>
             <Style Selector="Slider">
                 <Setter Property="MinHeight" Value="30"/>
@@ -67,18 +97,18 @@
     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14" Margin="18">
         <!-- Header and grouped actions -->
         <Border Grid.Row="0" Padding="18,14" CornerRadius="12"
-                Background="#202938" BorderBrush="#354255" BorderThickness="1">
+                Background="{DynamicResource ThemeColor13}" BorderBrush="{DynamicResource ThemeColor14}" BorderThickness="1">
             <Grid RowDefinitions="Auto,Auto" RowSpacing="12">
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Spacing="2">
                         <TextBlock Text="IMAGE EFFECTS" FontSize="21" FontWeight="Bold"
-                                   Foreground="#F4F7FB"/>
+                                   Foreground="{DynamicResource ThemeColor15}"/>
                         <TextBlock Text="Редактор растровых изображений"
-                                   FontSize="12" Foreground="#B8C4D4"/>
+                                   FontSize="12" Foreground="{DynamicResource ThemeColor16}"/>
                     </StackPanel>
                     <TextBlock Grid.Column="1" Text="WORKSPACE"
                                VerticalAlignment="Center" FontSize="11"
-                               FontWeight="SemiBold" Foreground="#9EACC0"/>
+                               FontWeight="SemiBold" Foreground="{DynamicResource ThemeColor17}"/>
                 </Grid>
                 <WrapPanel Grid.Row="1" Orientation="Horizontal">
                     <Button Content="Открыть изображение" Click="OpenImage_Click"/>
@@ -89,6 +119,7 @@
                             ToolTip.Tip="Сохранить эффекты рядом с текущим изображением"/>
                     <Button Content="Сохранить пресет" Click="SavePreset_Click"/>
                     <Button Content="Загрузить пресет" Click="LoadPreset_Click"/>
+                    <Button x:Name="ThemeToggleButton" Content="Светлая тема" Click="ToggleTheme_Click"/>
                     <Button Content="↶ Отменить" Command="{Binding UndoCommand}"
                             IsEnabled="{Binding CanUndo}" ToolTip.Tip="Ctrl+Z"/>
                     <Button Content="↷ Повторить" Command="{Binding RedoCommand}"
@@ -100,13 +131,13 @@
         <!-- Three-column editor workspace -->
         <Grid Grid.Row="1" ColumnDefinitions="280,*,300" ColumnSpacing="14">
             <Border Grid.Column="0" Padding="15" CornerRadius="12"
-                    Background="#202C3B" BorderBrush="#35465B" BorderThickness="1">
+                    Background="{DynamicResource ThemeColor18}" BorderBrush="{DynamicResource ThemeColor19}" BorderThickness="1">
                 <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
                     <StackPanel Spacing="3">
                         <TextBlock Text="Эффекты" FontSize="19" FontWeight="Bold"
-                                   Foreground="#F1F5F9"/>
+                                   Foreground="{DynamicResource ThemeColor8}"/>
                         <TextBlock Text="Соберите цепочку обработки"
-                                   FontSize="12" Foreground="#A8B6C8"/>
+                                   FontSize="12" Foreground="{DynamicResource ThemeColor20}"/>
                     </StackPanel>
                     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
                         <ComboBox ItemsSource="{Binding AvailableEffects}"
@@ -122,8 +153,8 @@
                                 Command="{Binding AddEffectCommand}" Height="38"
                                 VerticalAlignment="Center" Margin="0"/>
                     </Grid>
-                    <Border Grid.Row="2" CornerRadius="8" Background="#182433"
-                            BorderBrush="#35465B" BorderThickness="1" Padding="5">
+                    <Border Grid.Row="2" CornerRadius="8" Background="{DynamicResource ThemeColor9}"
+                            BorderBrush="{DynamicResource ThemeColor19}" BorderThickness="1" Padding="5">
                         <ListBox ItemsSource="{Binding Effects}"
                                  SelectedItem="{Binding SelectedEffect}"
                                  Background="Transparent" BorderThickness="0">
@@ -154,14 +185,14 @@
                     <StackPanel Spacing="2">
                         <TextBlock Text="Предпросмотр" FontSize="19" FontWeight="Bold"/>
                         <TextBlock Text="{Binding ImageInfo}" FontSize="12"
-                                   Foreground="#A8B6C8"/>
+                                   Foreground="{DynamicResource ThemeColor20}"/>
                     </StackPanel>
                     <Button Grid.Column="1" Content="{Binding OriginalPreviewButtonLabel}"
                             Command="{Binding ToggleOriginalPreviewCommand}"
                             VerticalAlignment="Center"/>
                 </Grid>
                 <Border Grid.Row="1" Padding="5" CornerRadius="9"
-                        Background="#263447" BorderBrush="#3B4D63" BorderThickness="1">
+                        Background="{DynamicResource ThemeColor7}" BorderBrush="{DynamicResource ThemeColor21}" BorderThickness="1">
                     <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="−" Command="{Binding ZoomOutCommand}"
                                 ToolTip.Tip="Уменьшить"/>
@@ -178,8 +209,8 @@
                     </WrapPanel>
                 </Border>
                 <Border x:Name="PreviewViewport" Grid.Row="2" Padding="10"
-                        CornerRadius="12" Background="#18212D"
-                        BorderBrush="#344154" BorderThickness="1"
+                        CornerRadius="12" Background="{DynamicResource ThemeColor22}"
+                        BorderBrush="{DynamicResource ThemeColor23}" BorderThickness="1"
                         ClipToBounds="True"
                         PointerPressed="PreviewViewport_PointerPressed"
                         PointerMoved="PreviewViewport_PointerMoved"
@@ -200,16 +231,16 @@
 
             <!-- Parameter inspector -->
             <Border Grid.Column="2" Padding="15" CornerRadius="12"
-                    Background="#202C3B" BorderBrush="#35465B" BorderThickness="1">
+                    Background="{DynamicResource ThemeColor18}" BorderBrush="{DynamicResource ThemeColor19}" BorderThickness="1">
                 <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
                     <StackPanel Spacing="3">
                         <TextBlock Text="Настройки" FontSize="19" FontWeight="Bold"
-                                   Foreground="#F1F5F9"/>
+                                   Foreground="{DynamicResource ThemeColor8}"/>
                         <TextBlock Text="Параметры выбранного эффекта"
-                                   FontSize="12" Foreground="#A8B6C8"/>
+                                   FontSize="12" Foreground="{DynamicResource ThemeColor20}"/>
                     </StackPanel>
                     <Border Grid.Row="1" Padding="10,9" CornerRadius="8"
-                            Background="#182433" BorderBrush="#35465B" BorderThickness="1">
+                            Background="{DynamicResource ThemeColor9}" BorderBrush="{DynamicResource ThemeColor19}" BorderThickness="1">
                         <TextBlock Text="{Binding SelectedEffect.DisplayName}"
                                    FontSize="14" FontWeight="SemiBold"
                                    TextWrapping="Wrap"/>
@@ -219,18 +250,18 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Margin="0,0,0,10" Padding="11"
-                                            CornerRadius="8" Background="#182433"
-                                            BorderBrush="#35465B" BorderThickness="1">
+                                            CornerRadius="8" Background="{DynamicResource ThemeColor9}"
+                                            BorderBrush="{DynamicResource ThemeColor19}" BorderThickness="1">
                                         <StackPanel Spacing="7">
                                             <Grid ColumnDefinitions="*,Auto">
                                                 <TextBlock Text="{Binding DisplayName}"
                                                            TextWrapping="Wrap"
                                                            FontWeight="SemiBold"/>
                                                 <Border Grid.Column="1" Padding="7,3"
-                                                        CornerRadius="5" Background="#3B506A">
+                                                        CornerRadius="5" Background="{DynamicResource ThemeColor24}">
                                                     <TextBlock Text="{Binding ValueLabel}"
                                                                FontSize="12" FontWeight="SemiBold"
-                                                               Foreground="#FFFFFF"/>
+                                                               Foreground="{DynamicResource ThemeColor12}"/>
                                                 </Border>
                                             </Grid>
                                             <Slider Minimum="{Binding Minimum}"
@@ -250,11 +281,11 @@
 
         <!-- Status bar -->
         <Border Grid.Row="2" Padding="12,9" CornerRadius="8"
-                Background="#202C3B" BorderBrush="#35465B" BorderThickness="1">
+                Background="{DynamicResource ThemeColor18}" BorderBrush="{DynamicResource ThemeColor19}" BorderThickness="1">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                <TextBlock Text="●" Foreground="#438B70" VerticalAlignment="Center"/>
+                <TextBlock Text="●" Foreground="{DynamicResource ThemeColor25}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding StatusMessage}"
-                           FontSize="12" Foreground="#CBD5E1"
+                           FontSize="12" Foreground="{DynamicResource ThemeColor26}"
                            TextWrapping="Wrap" VerticalAlignment="Center"/>
             </Grid>
         </Border>
