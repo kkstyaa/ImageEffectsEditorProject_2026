@@ -737,6 +737,17 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand] private void AddEffect()
     {
         if (string.IsNullOrWhiteSpace(SelectedEffectId)) return;
+
+        // Prevent accidental duplicate effects in the editing chain.
+        var existing = Effects.FirstOrDefault(entry =>
+            string.Equals(entry.Effect.Id, SelectedEffectId, StringComparison.OrdinalIgnoreCase));
+        if (existing is not null)
+        {
+            SelectedEffect = existing;
+            StatusMessage = $"Эффект «{existing.DisplayName}» уже добавлен.";
+            return;
+        }
+
         var effect = EffectFactory.Create(SelectedEffectId);
         RecordHistoryBeforeChange();
         _pipeline.Add(effect);
