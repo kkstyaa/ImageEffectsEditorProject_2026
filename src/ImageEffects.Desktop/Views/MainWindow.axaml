@@ -215,7 +215,7 @@
                         PointerPressed="PreviewViewport_PointerPressed"
                         PointerMoved="PreviewViewport_PointerMoved"
                         PointerReleased="PreviewViewport_PointerReleased">
-                    <Image Source="{Binding PreviewImage}" Stretch="None"
+                    <Image Source="{Binding PreviewImage}" Stretch="Uniform"
                            HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Image.RenderTransform>
                             <TransformGroup>
