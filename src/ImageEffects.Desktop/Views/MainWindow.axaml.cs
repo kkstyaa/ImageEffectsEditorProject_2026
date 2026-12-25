@@ -6,6 +6,8 @@ using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using System.IO;
 using Avalonia.Input.Platform;
+using Avalonia.Media;
+using Avalonia.Styling;
 using ImageEffects.Desktop.ViewModels;
 
 namespace ImageEffects.Desktop.Views;
@@ -19,6 +21,17 @@ public partial class MainWindow : Window
     private readonly string? _startupImagePath;
     private bool _fitToWindowActive;
     private bool _isApplyingFit;
+    private bool _isLightTheme;
+
+    private string ThemePreferencePath
+    {
+        get
+        {
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ImageEffectsEditor");
+            Directory.CreateDirectory(folder);
+            return Path.Combine(folder, "theme.txt");
+        }
+    }
 
     public MainWindow() : this(null)
     {
@@ -29,8 +42,10 @@ public partial class MainWindow : Window
         _startupImagePath = startupImagePath;
         InitializeComponent();
         DataContext = new MainViewModel();
+        ApplyTheme(false);
         Opened += async (_, _) =>
         {
+            await LoadThemePreferenceAsync();
             if (!string.IsNullOrWhiteSpace(_startupImagePath))
             {
                 if (File.Exists(_startupImagePath))
@@ -62,6 +77,7 @@ public partial class MainWindow : Window
             // Do not block the UI thread while the session is being saved.
             e.Cancel = true;
             await ViewModel.SaveApplicationStateAsync();
+            await SaveThemePreferenceAsync();
             _isSavingOnClose = true;
             Close();
         };
@@ -117,6 +133,65 @@ public partial class MainWindow : Window
             }
         };
     }
+
+    private static readonly string[] DarkThemeColors =
+    {
+        "#111827", "#E7EDF5", "#334155", "#F8FAFC", "#475569", "#64748B",
+        "#1E293B", "#263447", "#F1F5F9", "#182433", "#2D4056", "#334E70",
+        "#FFFFFF", "#202938", "#354255", "#F4F7FB", "#B8C4D4", "#9EACC0",
+        "#202C3B", "#35465B", "#A8B6C8", "#3B4D63", "#18212D", "#344154",
+        "#3B506A", "#438B70", "#CBD5E1"
+    };
+
+    private static readonly string[] LightThemeColors =
+    {
+        "#F8FAFC", "#1E293B", "#E2E8F0", "#0F172A", "#CBD5E1", "#94A3B8",
+        "#E2E8F0", "#FFFFFF", "#0F172A", "#F1F5F9", "#E2E8F0", "#CBD5E1",
+        "#0F172A", "#FFFFFF", "#CBD5E1", "#0F172A", "#475569", "#64748B",
+        "#FFFFFF", "#CBD5E1", "#64748B", "#E2E8F0", "#F8FAFC", "#CBD5E1",
+        "#CBD5E1", "#438B70", "#334155"
+    };
+
+    private void ApplyTheme(bool light)
+    {
+        _isLightTheme = light;
+        RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark;
+        var palette = light ? LightThemeColors : DarkThemeColors;
+        for (var i = 0; i < palette.Length; i++)
+            Resources[$"ThemeColor{i}"] = new SolidColorBrush(Color.Parse(palette[i]));
+        ThemeToggleButton.Content = light ? "Тёмная тема" : "Светлая тема";
+    }
+
+    private async Task LoadThemePreferenceAsync()
+    {
+        try
+        {
+            if (File.Exists(ThemePreferencePath))
+            {
+                var value = (await File.ReadAllTextAsync(ThemePreferencePath)).Trim();
+                ApplyTheme(value.Equals("light", StringComparison.OrdinalIgnoreCase));
+            }
+        }
+        catch
+        {
+            ApplyTheme(false);
+        }
+    }
+
+    private async Task SaveThemePreferenceAsync()
+    {
+        try
+        {
+            await File.WriteAllTextAsync(ThemePreferencePath, _isLightTheme ? "light" : "dark");
+        }
+        catch (Exception ex)
+        {
+            ViewModel.StatusMessage = $"Не удалось сохранить тему: {ex.Message}";
+        }
+    }
+
+    private void ToggleTheme_Click(object? sender, RoutedEventArgs e)
+        => ApplyTheme(!_isLightTheme);
 
     private void EffectItem_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
