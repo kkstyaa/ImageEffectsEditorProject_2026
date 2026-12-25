@@ -275,7 +275,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ZoomOut() => ZoomScale = Math.Max(MinZoomScale, Math.Round(ZoomScale - 0.25, 2));
 
-    // ZoomScale is a multiplier over the fitted preview size.
+    // ZoomScale is a multiplier over the preview image's natural size (100% = 1:1).
     [RelayCommand]
     private void ResetZoom() { ZoomScale = 1.0; PanOffsetX = 0; PanOffsetY = 0; }
 
@@ -283,10 +283,14 @@ public partial class MainViewModel : ViewModelBase
     {
         if (_previewSourceImage is null || viewportWidth <= 0 || viewportHeight <= 0) return;
 
-        // The Avalonia Image control now uses Stretch="Uniform" to fit the complete
-        // source image into the viewport. ZoomScale is therefore a multiplier over
-        // that fitted size, rather than a raw source-pixel scale.
-        ZoomScale = 1.0;
+        // The viewport has a 10-DIP padding and a 1-DIP border on each side.
+        var availableWidth = Math.Max(1, viewportWidth - 22);
+        var availableHeight = Math.Max(1, viewportHeight - 22);
+
+        var scaleX = availableWidth / _previewSourceImage.Width;
+        var scaleY = availableHeight / _previewSourceImage.Height;
+
+        ZoomScale = Math.Clamp(Math.Min(scaleX, scaleY), MinZoomScale, MaxZoomScale);
         PanOffsetX = 0;
         PanOffsetY = 0;
     }
