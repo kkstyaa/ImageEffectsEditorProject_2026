@@ -367,6 +367,21 @@ public partial class MainViewModel : ViewModelBase
         {
             var loadedImages = await Task.Run(() =>
                 (Original: LoadRasterImage(path, downscale: false), Preview: LoadRasterImage(path, downscale: true)));
+
+            // Save the image being left before switching the active source. The
+            // newly opened image will then load only its own sidecar (if present).
+            if (_sourceImage is not null && !string.IsNullOrWhiteSpace(_sourcePath))
+            {
+                try
+                {
+                    await _presetService.SaveAsync(GetSidecarPath(_sourcePath), _pipeline.Effects);
+                }
+                catch (Exception ex)
+                {
+                    StatusMessage = $"Не удалось сохранить параметры предыдущего изображения: {ex.Message}";
+                }
+            }
+
             _sourceImage = loadedImages.Original;
             _previewSourceImage = loadedImages.Preview;
             var loadedImage = loadedImages.Original;
