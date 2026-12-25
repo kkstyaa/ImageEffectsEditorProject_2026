@@ -296,6 +296,12 @@ public partial class MainWindow : Window
     private async void SavePreset_Click(object? sender, RoutedEventArgs e) => await SavePresetAsync();
     private async void LoadPreset_Click(object? sender, RoutedEventArgs e) => await LoadPresetAsync();
 
+    private async void SaveSidecar_Click(object? sender, RoutedEventArgs e)
+    {
+        try { await ViewModel.SaveSidecarAsync(); }
+        catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось сохранить параметры: {ex.Message}"; }
+    }
+
     private async void OpenImage_Click(object? sender, RoutedEventArgs e) => await OpenImageAsync();
     private async void SaveImage_Click(object? sender, RoutedEventArgs e) => await SaveImageAsync();
     private async void CopyImage_Click(object? sender, RoutedEventArgs e) => await CopyImageToClipboardAsync();
