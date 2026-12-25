@@ -4,6 +4,7 @@ using ImageEffects.Core.Pipeline;
 using ImageEffects.Core.Serialization;
 using Sdcb.SimdCodecs;
 using Sdcb.SimdCodecs.Abstractions;
+using Sdcb.SimdCodecs.Heif;
 using Sdcb.SimdCodecs.Jpeg;
 using RasterImage = ImageEffects.Core.RasterImage;
 
@@ -12,6 +13,9 @@ if (args.Length == 0 || args[0] is "help" or "--help" or "-h")
     PrintHelp();
     return;
 }
+
+// HEIF is an optional codec because HEVC has separate patent considerations.
+ImageCodecs.Register(HeifImageDecoder.Registration);
 
 try
 {
@@ -75,7 +79,7 @@ static void PrintHelp()
     Console.WriteLine("  list");
     Console.WriteLine("  render <input> <output.png|output.jpg|output.bmp> --effects brightness,invert");
     Console.WriteLine("  render <input> <output.png|output.jpg|output.bmp> --preset preset.json");
-    Console.WriteLine("Вход: PNG, JPEG, BMP, TIFF и другие форматы, поддерживаемые Sdcb.SimdCodecs.");
+    Console.WriteLine("Вход: PNG, JPEG, BMP, TIFF, HEIF/HEIC и другие форматы, поддерживаемые зарегистрированными кодеками.");
     Console.WriteLine("Выход: PNG, JPEG или BMP. JPEG сохраняется с качеством 95; прозрачность сводится на белый фон.");
 }
 
