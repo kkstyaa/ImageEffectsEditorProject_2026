@@ -203,7 +203,7 @@
                         <Button Content="+" Command="{Binding ZoomInCommand}"
                                 ToolTip.Tip="Увеличить"/>
                         <Button Content="Сброс" Click="ResetZoom_Click"
-                                ToolTip.Tip="Вернуться к вписанному в область просмотра изображению"/>
+                                ToolTip.Tip="Вернуть масштаб 100% и убрать смещение"/>
                         <Button Content="Вписать" Click="FitImage_Click"
                                 ToolTip.Tip="Показать изображение целиком"/>
                     </WrapPanel>
