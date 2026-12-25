@@ -336,6 +336,15 @@ public partial class MainViewModel : ViewModelBase
     {
         try
         {
+            // Persist the current image's effect chain to its own sidecar before
+            // saving the session pointer. Opening a different image still starts
+            // with that image's own sidecar (or an empty chain).
+            if (!string.IsNullOrWhiteSpace(_sourcePath))
+            {
+                var sidecarPath = GetSidecarPath(_sourcePath);
+                await _presetService.SaveAsync(sidecarPath, _pipeline.Effects);
+            }
+
             var state = new ApplicationState
             {
                 LastImagePath = _sourcePath,
