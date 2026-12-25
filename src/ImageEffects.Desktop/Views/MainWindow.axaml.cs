@@ -76,7 +76,7 @@ public partial class MainWindow : Window
                     Height = 260,
                     Content = new TextBlock
                     {
-                        Text = "Image Effects Editor\n\nОткройте изображение, добавьте эффекты и настройте их параметры.\nСохраните результат или параметры рядом с исходным изображением.\n\nГорячие клавиши: Ctrl+O — открыть, Ctrl+S — экспорт, +/− — масштаб, 0 — вписать, F1 — справка.",
+                        Text = "Image Effects Editor\n\nОткройте изображение, добавьте эффекты и настройте их параметры.\nСохраните результат или пресет эффектов.\n\nГорячие клавиши: Ctrl+O — открыть, Ctrl+S — экспорт, +/− — масштаб, 0 — вписать, F1 — справка.",
                         Margin = new Avalonia.Thickness(20),
                         TextWrapping = Avalonia.Media.TextWrapping.Wrap
                     }
@@ -299,9 +299,4 @@ public partial class MainWindow : Window
     private async void OpenImage_Click(object? sender, RoutedEventArgs e) => await OpenImageAsync();
     private async void SaveImage_Click(object? sender, RoutedEventArgs e) => await SaveImageAsync();
     private async void CopyImage_Click(object? sender, RoutedEventArgs e) => await CopyImageToClipboardAsync();
-    private async void SaveSidecar_Click(object? sender, RoutedEventArgs e)
-    {
-        try { await ViewModel.SaveSidecarAsync(); }
-        catch (Exception ex) { ViewModel.StatusMessage = $"Не удалось сохранить параметры: {ex.Message}"; }
-    }
 }
